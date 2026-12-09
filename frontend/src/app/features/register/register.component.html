@@ -8,6 +8,21 @@
     autocomplete="off"
     [formGroup]="form"
     (submit)="onSubmit()">
+    @if (ownerSetupRequired() !== false) {
+      <mat-form-field class="register-component-form-field">
+        <mat-label aria-required="true">{{
+          'REGISTER.SETUP_TOKEN' | translate
+        }}</mat-label>
+        <input
+          matInput
+          type="password"
+          id="setup_token"
+          name="setup_token"
+          autocomplete="one-time-code"
+          formControlName="setup_token" />
+        <mat-hint>{{ 'REGISTER.SETUP_HINT' | translate }}</mat-hint>
+      </mat-form-field>
+    }
     <mat-form-field class="register-component-form-field">
       <mat-label aria-required="true">{{ 'USER.EMAIL' | translate }}</mat-label>
       <input

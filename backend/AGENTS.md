@@ -6,7 +6,7 @@ General rules (scope, tests, checks) are in the root [AGENTS.md](../AGENTS.md). 
 
 ## Layout
 
-- `app.py` — FastAPI app (`root_path` from `Config.API_PATH`, default `/api`), router includes, `lifespan()`, validation error logging.
+- `app.py` — FastAPI app, router includes, `lifespan()`, validation error logging. `ApiRootPathMiddleware` sets the ASGI root path from `Config.API_PATH` (default `/api`) so that prefix is stripped before routing. Uvicorn must not receive the same prefix: it prepends `root_path` to the path.
 - `config.py` — `Config.load()` reads env once (JWT, DB, SMTP, logos, cleanup interval).
 - `dev.py` — local entry: Alembic `upgrade head`, then uvicorn with reload.
 - `start.py` — production-style entry (used in Docker).
@@ -54,7 +54,7 @@ Domain data: users and roles, loyalty cards (code + type + optional logo file), 
 
 ## Auth and roles
 
-JWT access tokens (`PyJWT`) and refresh tokens in the DB. `OAuth2PasswordBearer` on protected routes. First registered user becomes **owner**; **admin** and **member** roles gate admin UI and destructive actions.
+JWT access tokens (`PyJWT`) and refresh tokens in the DB. `OAuth2PasswordBearer` on protected routes. On an empty database, startup logs a one-time setup token and the first registration must send it to become **owner**. **Admin** and **member** roles gate admin UI and destructive actions.
 
 `public_api` exposes version and public settings without auth where appropriate. Password recovery emails require SMTP configuration (`smtp_core`).
 

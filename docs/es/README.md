@@ -25,7 +25,7 @@ Están alojadas en proveedores gratuitos, que pueden suspender los contenedores.
 - PWA: se instala en el dispositivo desde el navegador y funciona incluso sin conexión (solo lectura)
 - Escaneo de tarjetas con la cámara (linterna, cámara delantera/trasera) o introducción manual del código y su tipo
 - Se admiten la mayoría de los códigos 2D y 1D
-- Logotipos en las tarjetas, en cuadrícula o en tamaño grande, favoritos, búsqueda, orden y filtros
+- Logotipos en las tarjetas, incluidos iconos de marca, en cuadrícula o en tamaño grande, favoritos, búsqueda, orden y filtros
 - Código a pantalla completa con inversión de colores, para mostrarlo en caja
 - Varios usuarios con los roles de propietario, administrador y miembro
 - Compartir tarjetas entre usuarios (una o todas a la vez), que el destinatario acepta o rechaza
@@ -85,3 +85,5 @@ ghcr.io/quenary/cardholder_pwa:1
 # docker-compose.pg.yml | docker-compose.my.yml - para una base completa (contenedor aparte en la red de la app por defecto)
 docker-compose -f <archivo> up -d
 ```
+
+En una instalación nueva sin usuarios, el servidor escribe un token de un solo uso en el registro (`docker logs`, válido 5 minutos). La primera cuenta lo necesita y pasa a ser el propietario. Reinicia el contenedor para obtener otro cuando caduque. Consulta [Roles de las cuentas](/docs/ROLES.md).

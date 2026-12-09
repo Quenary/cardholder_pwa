@@ -52,7 +52,9 @@
     "NEW_ACCOUNT": "Neues Konto",
     "SIGNUP": "Registrieren",
     "SIGNIN": "Sie haben bereits ein Konto?",
-    "SUCCESS": "Konto erstellt!"
+    "SUCCESS": "Konto erstellt!",
+    "SETUP_TOKEN": "Einrichtungstoken",
+    "SETUP_HINT": "Steht im Server-Log bei einer neuen Installation. 5 Minuten gültig."
   },
   "PASSWORD_RECOVERY": {
     "TITLE": "Passwort zurücksetzen",
@@ -80,6 +82,13 @@
       "LOGO_SAVE_FIRST": "Speichern Sie die Karte, bevor Sie ein Logo hinzufügen.",
       "LOGO_UPLOAD": "Bild auswählen",
       "LOGO_REMOVE": "Entfernen",
+      "LOGO_ICON": "Icon suchen",
+      "LOGO_ICON_TITLE": "Markenicon",
+      "LOGO_ICON_QUERY": "Suche",
+      "LOGO_ICON_EMPTY": "Keine Icons gefunden",
+      "LOGO_ICON_ERROR": "Die Icon-Suche ist nicht verfügbar",
+      "LOGO_ICON_COLOR": "Zeichenfarbe",
+      "LOGO_ICON_COLOR_HINT": "Leer lässt die Farbe zum Kartenhintergrund kontrastieren",
       "IS_FAVORITE": "Favorit",
       "USED_AT": "Verwendet am",
       "CREATED_AT": "Erstellt am",

@@ -2,6 +2,7 @@ import { createSelector } from '@ngrx/store';
 import { IAppState } from './app.reducers';
 import {
   EPublicSettingKey,
+  ICON_SEARCH_API_DEFAULT,
   IPublicSettingsItem,
   TPublicSettingValueType,
 } from '../entities/public/public-interface';
@@ -44,6 +45,25 @@ export const selectAppTwoFactorAvailable = createSelector(_selectApp, (state) =>
     state.settings,
     EPublicSettingKey.TWO_FACTOR_AVAILABLE,
     false,
+  ),
+);
+export const selectAppOwnerSetupRequired = createSelector(
+  _selectApp,
+  (state): boolean | null => {
+    const item = state.settings.find(
+      (setting) => setting.key === EPublicSettingKey.OWNER_SETUP_REQUIRED,
+    );
+    if (!item) {
+      return null;
+    }
+    return item.value === true;
+  },
+);
+export const selectAppIconSearchApiUrl = createSelector(_selectApp, (state) =>
+  _selectAppSettingValue(
+    state.settings,
+    EPublicSettingKey.ICON_SEARCH_API_URL,
+    ICON_SEARCH_API_DEFAULT,
   ),
 );
 export const selectAppVersion = createSelector(

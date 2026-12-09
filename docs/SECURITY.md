@@ -17,8 +17,8 @@ multi-tenant SaaS. Please read this page before opening a security advisory.
     two-factor authentication
   - **Owner** — the same as admin, plus admin accounts: assign admin/member
     roles, delete an admin, reset an admin's two-factor authentication. The
-    first registered account after a fresh deploy becomes owner; that role
-    cannot be reassigned in the UI
+    first account on a fresh deploy becomes owner, and only with the one-time
+    setup token from the server log; that role cannot be reassigned in the UI
 - A user's loyalty cards (barcodes, numbers, logos) are **private to that
   user** by default, unless explicitly shared with specific accounts via the
   shared cards feature. Even when shared:
@@ -37,6 +37,7 @@ Cross-user isolation and privilege boundaries **are** security boundaries here.
 - Unauthenticated access to cards, accounts, or privileged API
 - Authentication / authorization bypass
 - Privilege escalation (member → admin/owner, admin → owner)
+- Bypassing the owner setup token on a fresh instance
 - One user reading another user's unshared cards, or modifying/deleting any card
   they do not own
 - Secret leakage to unauthenticated callers (tokens, recovery codes, SMTP
@@ -51,6 +52,7 @@ These are not treated as vulnerabilities (and will not be accepted as High):
 
 - Access to the Docker host, the data volume, or environment variables
   (`JWT_SECRET_KEY`, SMTP password, database URL)
+- Reading the owner setup token from container logs or the host console
 - An admin or owner deleting members, changing `ALLOW_REGISTRATION`, or
   otherwise using documented admin UI
 - Password recovery being unavailable when SMTP is unset or `SMTP_DISABLED` is
@@ -73,9 +75,11 @@ whenever the app is reachable by more than one hostname. See [.env.example](../.
 
 ### First user is owner
 
-Registration is enabled by default. The first account created on a new instance
-becomes owner. On a network-exposed deploy, create that account promptly and
-turn registration off if you do not want more sign-ups.
+On a fresh database the server logs a one-time setup token, valid for 5
+minutes. The first registration must include it and becomes the owner. An
+expired token is replaced only when the process starts again. Later
+registrations do not use the token. Registration stays on until an admin or
+the owner turns it off.
 
 ### JWT secret
 
@@ -94,6 +98,8 @@ TOTP secrets are sealed with AES-256-GCM. The key is HKDF-SHA256 of `MASTER_KEY`
 Access tokens carry `typ: "access"`. A two-factor login challenge is a different JWT, `typ: "2fa_challenge"`, and it is not accepted as a session. An accepted TOTP step is stored and will not be accepted again. Five wrong codes lock that user for 15 minutes.
 
 ### Logos
+
+Brand-icon search downloads an SVG in the browser from `ICON_SEARCH_API_URL` (an empty value disables it) and uploads that file through the logo endpoint, so the same limits apply and the search text is sent to that host.
 
 Uploaded logos are size-capped, SVG is rasterised in a child process with a
 timeout, and the result is re-encoded to WebP before it is stored. The original

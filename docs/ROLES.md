@@ -2,7 +2,7 @@
 
 Every account is an **owner**, an **admin**, or a **member**.
 
-The first account registered on a new instance, including after the migration from version 0.0.13, becomes the owner. That account cannot be deleted. The owner role cannot be given to another account or taken away.
+The first account registered on a new instance, including after the migration from version 0.0.13, becomes the owner. On a database with no users the server logs a one-time setup token at startup. That first registration must include the token. The token is valid for 5 minutes, and an expired token is replaced only when the process starts again. Later registrations do not use it. The owner account cannot be deleted. The owner role cannot be given to another account or taken away.
 
 Registration is on until an admin or the owner turns it off. That switch is the only app setting on the admin page.
 

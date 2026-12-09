@@ -77,7 +77,9 @@
   </mat-form-field>
 
   <section class="card-form-logo">
-    <div class="card-form-logo-preview">
+    <div
+      class="card-form-logo-preview"
+      [style.background-color]="logoChipColor()">
       @if (logoUrl(); as logo) {
         <img
           [src]="logo"
@@ -106,6 +108,17 @@
           <mat-icon>upload</mat-icon>
           {{ 'CARDS.CARD.LOGO_UPLOAD' | translate }}
         </button>
+        @if (iconSearchEnabled()) {
+          <button
+            mat-button
+            type="button"
+            id="card-logo-icon-search"
+            [disabled]="!card() || isLoading()"
+            (click)="onSearchIcon()">
+            <mat-icon>search</mat-icon>
+            {{ 'CARDS.CARD.LOGO_ICON' | translate }}
+          </button>
+        }
         @if (logoUrl()) {
           <button
             class="warn-color"

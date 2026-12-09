@@ -1,15 +1,22 @@
+import asyncio
+from datetime import UTC, datetime, timedelta
 from unittest.mock import AsyncMock
 
 import pytest
 from fastapi import HTTPException
 from pytest_mock import MockerFixture
+from sqlalchemy import func, select
 
+import backend.core.owner_setup as owner_setup
 from backend.api.user_api import create_user, update_user
 from backend.core.auth_core import get_password_hash, verify_password
+from backend.core.owner_setup import issue_owner_setup_token
+from backend.db.models.settings_model import SettingModel
 from backend.db.models.user_model import UserModel
+from backend.enums.settings_enum import ESettingKey
 from backend.enums.user_role_enum import EUserRole
 from backend.schemas.user_schema import UserCreateSchema, UserUpdateSchema
-from backend.testing import mock_session
+from backend.testing import mock_session, sqlite_db
 
 CURRENT_PASSWORD = "current1Q"
 _CREATE = {
@@ -52,22 +59,136 @@ def _creds_free(mocker: MockerFixture) -> None:
     )
 
 
+def _registration(name: str, setup_token: str | None = None) -> UserCreateSchema:
+    payload: dict = {
+        "username": name,
+        "email": f"{name}@example.com",
+        "password": "123456qQ",
+        "confirm_password": "123456qQ",
+    }
+    if setup_token is not None:
+        payload["setup_token"] = setup_token
+    return _get_user_create(payload)
+
+
+async def _allow_registration(session) -> None:
+    session.add(
+        SettingModel(
+            key=ESettingKey.ALLOW_REGISTRATION,
+            value="true",
+            value_type="bool",
+        )
+    )
+    await session.commit()
+
+
+@pytest.mark.asyncio
+async def test_the_first_account_is_the_owner(tmp_path) -> None:
+    async with sqlite_db(tmp_path / "users.db") as maker:
+        async with maker() as session:
+            await _allow_registration(session)
+            await issue_owner_setup_token(session)
+            token = owner_setup._token
+            first = await create_user(_registration("first_user", token), session, True)
+        async with maker() as session:
+            second = await create_user(_registration("second_user"), session, True)
+
+    assert owner_setup._token is None
+
+    assert first.role_code == EUserRole.OWNER
+    assert second.role_code == EUserRole.MEMBER
+
+
+@pytest.mark.asyncio
+async def test_a_failed_commit_keeps_the_setup_token(
+    tmp_path, mocker: MockerFixture
+) -> None:
+    async with sqlite_db(tmp_path / "users.db") as maker:
+        async with maker() as session:
+            await _allow_registration(session)
+            await issue_owner_setup_token(session)
+            token = owner_setup._token
+            mocker.patch.object(
+                session, "commit", side_effect=RuntimeError("commit failed")
+            )
+            with pytest.raises(RuntimeError, match="commit failed"):
+                await create_user(_registration("first_user", token), session, True)
+            assert owner_setup._token == token
+
+        async with maker() as session:
+            created = await create_user(
+                _registration("first_user", token), session, True
+            )
+
+    assert created.role_code == EUserRole.OWNER
+    assert owner_setup._token is None
+
+
+@pytest.mark.asyncio
+async def test_overlapping_registrations_produce_one_owner(tmp_path) -> None:
+    async with sqlite_db(tmp_path / "race.db") as maker:
+        async with maker() as session:
+            await _allow_registration(session)
+            await issue_owner_setup_token(session)
+            token = owner_setup._token
+
+        async def register(name: str) -> EUserRole:
+            async with maker() as session:
+                created = await create_user(_registration(name, token), session, True)
+                return created.role_code
+
+        roles = await asyncio.gather(register("alpha_user"), register("beta_user"))
+
+    assert sorted(roles) == [EUserRole.MEMBER, EUserRole.OWNER]
+
+
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
-    ("existing", "owner"),
-    [(None, True), (UserModel(id=1), False)],
+    ("setup_token", "detail"),
+    [
+        (None, "Invalid or missing owner setup token"),
+        ("not-the-token", "Invalid or missing owner setup token"),
+    ],
 )
-async def test_the_first_account_is_the_owner(
-    mocker: MockerFixture, existing, owner: bool
+async def test_first_registration_rejects_a_bad_setup_token(
+    tmp_path, setup_token: str | None, detail: str
 ) -> None:
-    session = mock_session(scalar_one_or_none=existing)
-    _creds_free(mocker)
+    async with sqlite_db(tmp_path / "users.db") as maker:
+        async with maker() as session:
+            await _allow_registration(session)
+            await issue_owner_setup_token(session)
+            with pytest.raises(HTTPException) as exc_info:
+                await create_user(
+                    _registration("first_user", setup_token), session, True
+                )
+            count = await session.scalar(select(func.count()).select_from(UserModel))
 
-    result = await create_user(_get_user_create(), session, True)
+    assert exc_info.value.status_code == 403
+    assert exc_info.value.detail == detail
+    assert owner_setup._token is not None
+    assert count == 0
 
-    added = session.add.mock_calls[0].args[0]
-    assert (result.role_code == EUserRole.OWNER) is owner
-    assert (added.role_code == EUserRole.OWNER) is owner
+
+@pytest.mark.asyncio
+async def test_first_registration_rejects_an_expired_setup_token(tmp_path) -> None:
+    async with sqlite_db(tmp_path / "users.db") as maker:
+        async with maker() as session:
+            await _allow_registration(session)
+            await issue_owner_setup_token(session)
+            token = owner_setup._token
+            owner_setup._expires_at = datetime.now(UTC) - timedelta(seconds=1)
+            with pytest.raises(HTTPException) as exc_info:
+                await create_user(_registration("first_user", token), session, True)
+            await issue_owner_setup_token(session)
+            count = await session.scalar(select(func.count()).select_from(UserModel))
+
+    assert exc_info.value.status_code == 403
+    assert (
+        exc_info.value.detail
+        == "Owner setup token has expired. Please restart the instance."
+    )
+    assert owner_setup._token == token
+    assert count == 0
 
 
 @pytest.mark.asyncio

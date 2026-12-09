@@ -88,6 +88,23 @@ describe('CardPreviewComponent', () => {
       expect(logoContainer).toBeTruthy();
       expect(img).toBeTruthy();
       expect(img.getAttribute('alt')).toBe('Logo Card');
+      expect(logoContainer.style.backgroundColor).toBe('rgb(18, 52, 86)');
+    });
+
+    it('keeps a white logo chip when the card has no color', async () => {
+      fixture = TestBed.createComponent(CardPreviewComponent);
+      fixture.componentRef.setInput('card', {
+        ...sampleCardWithLogo,
+        color: null,
+      });
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      const logoContainer =
+        fixture.nativeElement.querySelector('.card-preview-logo');
+
+      expect(logoContainer.style.backgroundColor).toBe('rgb(255, 255, 255)');
     });
 
     it('shows code viewer for barcode without logo', () => {

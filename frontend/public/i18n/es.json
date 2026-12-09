@@ -52,7 +52,9 @@
     "NEW_ACCOUNT": "Cuenta nueva",
     "SIGNUP": "Registrarse",
     "SIGNIN": "¿Ya tienes una cuenta?",
-    "SUCCESS": "¡Cuenta creada!"
+    "SUCCESS": "¡Cuenta creada!",
+    "SETUP_TOKEN": "Token de configuración",
+    "SETUP_HINT": "Aparece en el registro del servidor en una instalación nueva. Válido 5 minutos."
   },
   "PASSWORD_RECOVERY": {
     "TITLE": "Recuperación de contraseña",
@@ -80,6 +82,13 @@
       "LOGO_SAVE_FIRST": "Guarda la tarjeta antes de añadir un logotipo.",
       "LOGO_UPLOAD": "Elegir una imagen",
       "LOGO_REMOVE": "Quitar",
+      "LOGO_ICON": "Buscar icono",
+      "LOGO_ICON_TITLE": "Icono de marca",
+      "LOGO_ICON_QUERY": "Búsqueda",
+      "LOGO_ICON_EMPTY": "No se han encontrado iconos",
+      "LOGO_ICON_ERROR": "La búsqueda de iconos no está disponible",
+      "LOGO_ICON_COLOR": "Color del icono",
+      "LOGO_ICON_COLOR_HINT": "Vacío contrasta con el color de la tarjeta",
       "IS_FAVORITE": "Favorita",
       "USED_AT": "Usada el",
       "CREATED_AT": "Creada el",

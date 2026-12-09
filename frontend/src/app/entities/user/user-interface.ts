@@ -12,6 +12,8 @@ export interface IUserCreate {
   email: string;
   password: string;
   confirm_password: string;
+  /** Required only while the database has no users. */
+  setup_token?: string | null;
 }
 export interface IUserUpdate {
   username: string;

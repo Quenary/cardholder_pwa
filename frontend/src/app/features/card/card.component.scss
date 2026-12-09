@@ -48,8 +48,8 @@
       align-items: center;
       justify-content: center;
       border-radius: 8px;
-      // Same reasoning as the list: a light chip so logos drawn for white
-      // backgrounds stay readable in the dark theme.
+      // White only when the card has no color, so a logo drawn for a light
+      // chip stays readable in the dark theme. A card color overrides this.
       background-color: #fff;
       overflow: hidden;
       padding: 6px;
@@ -69,6 +69,17 @@
       display: flex;
       flex-direction: column;
       min-width: 0;
+    }
+
+    // Text buttons pad their content, then pull the icon back by the icon
+    // offset. The label and hint use the same inset so they start above the
+    // first button's icon.
+    &-title,
+    &-hint {
+      padding-inline-start: calc(
+        var(--mat-button-text-with-icon-horizontal-padding, 16px) +
+          var(--mat-button-text-icon-offset, -4px)
+      );
     }
 
     &-hint {

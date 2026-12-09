@@ -25,7 +25,7 @@ Elles tournent chez des hébergeurs gratuits, qui peuvent suspendre les conteneu
 - PWA, installable sur l'appareil depuis le navigateur et utilisable même hors ligne (en lecture seule)
 - Scan d'une carte à la caméra (lampe, caméra avant/arrière), ou saisie du code et de son type
 - La plupart des codes 2D et 1D sont pris en charge
-- Logos sur les cartes, en grille ou en grand format, favoris, recherche, tri et filtres
+- Logos sur les cartes, y compris des icônes de marque, en grille ou en grand format, favoris, recherche, tri et filtres
 - Code en plein écran avec inversion des couleurs, à présenter en caisse
 - Multi-utilisateur, avec les rôles propriétaire, administrateur et membre
 - Partage de cartes entre utilisateurs (une carte ou toutes d'un coup), que le destinataire accepte ou refuse
@@ -85,3 +85,5 @@ ghcr.io/quenary/cardholder_pwa:1
 # docker-compose.pg.yml | docker-compose.my.yml - pour une base complete (conteneur separe dans le reseau de l'app par defaut)
 docker-compose -f <fichier> up -d
 ```
+
+Lors d'une nouvelle installation sans utilisateur, le serveur écrit un jeton à usage unique dans le journal (`docker logs`, valable 5 minutes). La première inscription l'exige et ce compte devient propriétaire. Redémarrez le conteneur pour en obtenir un nouveau après expiration. Voir [Rôles des comptes](/docs/ROLES.md).

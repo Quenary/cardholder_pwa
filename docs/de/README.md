@@ -25,7 +25,7 @@ Sie laufen bei kostenlosen Anbietern, die Container aussetzen können. Der erste
 - PWA – lässt sich aus dem Browser auf dem Gerät installieren und auch offline nutzen (nur lesend)
 - Karten mit der Kamera scannen (Taschenlampe, Front-/Rückkamera) oder Code und Typ eingeben
 - Die meisten 2D- und 1D-Codes werden unterstützt
-- Logos auf den Karten, als Raster oder große Karten, Favoriten, Suche, Sortierung und Filter
+- Logos auf den Karten, einschließlich Markenicons, als Raster oder große Karten, Favoriten, Suche, Sortierung und Filter
 - Code im Vollbild mit Farbumkehr, zum Vorzeigen an der Kasse
 - Mehrbenutzerbetrieb mit den Rollen Besitzer, Administrator und Mitglied
 - Karten mit anderen Benutzern teilen (eine oder alle auf einmal); der Empfänger nimmt an oder lehnt ab
@@ -85,3 +85,5 @@ ghcr.io/quenary/cardholder_pwa:1
 # docker-compose.pg.yml | docker-compose.my.yml - fuer eine vollwertige Datenbank (standardmaessig eigener Container im Netz der App)
 docker-compose -f <Datei> up -d
 ```
+
+Bei einer neuen Installation ohne Benutzer schreibt der Server ein einmaliges Einrichtungstoken ins Log (`docker logs`, 5 Minuten gültig). Die erste Registrierung braucht dieses Token und wird zum Owner. Nach Ablauf liefert ein Neustart des Containers ein neues Token. Siehe [Kontenrollen](/docs/ROLES.md).

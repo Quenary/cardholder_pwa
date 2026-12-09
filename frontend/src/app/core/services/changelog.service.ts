@@ -5,7 +5,6 @@ import { marked } from 'marked';
 import {
   catchError,
   first,
-  from,
   map,
   Observable,
   of,
@@ -37,8 +36,12 @@ export class ChangelogService {
         responseType: 'text',
       }),
     ),
-    switchMap((changelog) => from(marked(changelog, { async: true }))),
-    map((res) => this.domSanitizer.sanitize(SecurityContext.HTML, res)),
+    map((changelog) =>
+      this.domSanitizer.sanitize(
+        SecurityContext.HTML,
+        marked.parse(changelog, { async: false }),
+      ),
+    ),
     retry({ count: 1, delay: 1000 }),
     catchError((error) => {
       this.snackService.error(error);

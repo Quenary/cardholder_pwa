@@ -55,6 +55,9 @@ class Config:
     LOGO_MAX_UPLOAD_BYTES: ClassVar[int]
     LOGO_MAX_DIMENSION: ClassVar[int]
     LOGO_SVG_TIMEOUT_SEC: ClassVar[float]
+    # Browser calls this host to search brand icons. Empty disables the
+    # search. Unset uses the public Iconify API.
+    ICON_SEARCH_API_URL: ClassVar[str]
     DB_CLEANUP_INTERVAL_MIN: ClassVar[float]
     SMTP_DISABLED: ClassVar[bool]
     SMTP_ENCRYPTION: ClassVar[SMTP_ENCRYPTION_TYPE]
@@ -121,6 +124,13 @@ class Config:
             # Render time is unrelated to file size, so SVG rasterising runs in
             # a child process that is killed past this many seconds.
             cls.LOGO_SVG_TIMEOUT_SEC = float(os.getenv("LOGO_SVG_TIMEOUT_SEC") or 10)
+            # None means the variable is unset. An empty string is a deliberate
+            # disable and must not fall through to the public default.
+            raw_icon_search_api_url = os.getenv("ICON_SEARCH_API_URL")
+            if raw_icon_search_api_url is None:
+                cls.ICON_SEARCH_API_URL = "https://api.iconify.design"
+            else:
+                cls.ICON_SEARCH_API_URL = raw_icon_search_api_url.strip().rstrip("/")
 
             cls.SMTP_DISABLED = os.getenv("SMTP_DISABLED", "false").lower() == "true"
 

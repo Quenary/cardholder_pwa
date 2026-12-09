@@ -52,7 +52,9 @@
     "NEW_ACCOUNT": "新しいアカウント",
     "SIGNUP": "登録する",
     "SIGNIN": "アカウントをお持ちの方",
-    "SUCCESS": "アカウントを作成しました！"
+    "SUCCESS": "アカウントを作成しました！",
+    "SETUP_TOKEN": "セットアップトークン",
+    "SETUP_HINT": "新規インストール時にサーバーログへ出力されます。有効期限は5分です。"
   },
   "PASSWORD_RECOVERY": {
     "TITLE": "パスワードの再設定",
@@ -80,6 +82,13 @@
       "LOGO_SAVE_FIRST": "ロゴを追加するには、先にカードを保存してください。",
       "LOGO_UPLOAD": "画像を選ぶ",
       "LOGO_REMOVE": "削除",
+      "LOGO_ICON": "アイコンを検索",
+      "LOGO_ICON_TITLE": "ブランドアイコン",
+      "LOGO_ICON_QUERY": "検索",
+      "LOGO_ICON_EMPTY": "アイコンが見つかりません",
+      "LOGO_ICON_ERROR": "アイコン検索を利用できません",
+      "LOGO_ICON_COLOR": "アイコンの色",
+      "LOGO_ICON_COLOR_HINT": "空欄のときはカードの色に対してコントラストを取ります",
       "IS_FAVORITE": "お気に入り",
       "USED_AT": "使用日時",
       "CREATED_AT": "作成日時",

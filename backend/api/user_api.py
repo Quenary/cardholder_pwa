@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.core.auth_core import (
@@ -7,7 +7,12 @@ from backend.core.auth_core import (
     get_password_hash,
     is_creds_taken,
     is_user,
+    lock_registration,
     verify_password,
+)
+from backend.core.owner_setup import (
+    assert_owner_setup_token,
+    consume_owner_setup_token,
 )
 from backend.core.user_core import delete_user as _delete_user
 from backend.db.models.password_recovery_code_model import (
@@ -38,19 +43,23 @@ async def create_user(
     if creds_taken:
         raise HTTPException(400, "Username or email is already taken")
 
-    stmt = select(UserModel).limit(1)
-    result = await session.execute(stmt)
-    is_first = result.scalar_one_or_none() is None
-
+    # The route dependency locks first. This call covers a direct use of the
+    # handler, and a second update in the same transaction does not wait.
+    await lock_registration(session)
+    existing = await session.scalar(select(func.count()).select_from(UserModel))
     new_user = UserModel(
         username=user.username,
         email=user.email,
         hashed_password=get_password_hash(user.password),
     )
-    if is_first:
+    first_account = not existing
+    if first_account:
+        assert_owner_setup_token(user.setup_token)
         new_user.role_code = EUserRole.OWNER
     session.add(new_user)
     await session.commit()
+    if first_account:
+        consume_owner_setup_token()
     await session.refresh(new_user)
     return new_user
 

@@ -52,7 +52,9 @@
     "NEW_ACCOUNT": "New account",
     "SIGNUP": "Sign up",
     "SIGNIN": "Already have an account?",
-    "SUCCESS": "Account created!"
+    "SUCCESS": "Account created!",
+    "SETUP_TOKEN": "Setup token",
+    "SETUP_HINT": "From the server log on a new install. Valid for 5 minutes."
   },
   "PASSWORD_RECOVERY": {
     "TITLE": "Password recovery",
@@ -80,6 +82,13 @@
       "LOGO_SAVE_FIRST": "Save the card first to add a logo.",
       "LOGO_UPLOAD": "Choose an image",
       "LOGO_REMOVE": "Remove",
+      "LOGO_ICON": "Search icon",
+      "LOGO_ICON_TITLE": "Brand icon",
+      "LOGO_ICON_QUERY": "Search",
+      "LOGO_ICON_EMPTY": "No icons found",
+      "LOGO_ICON_ERROR": "Icon search is unavailable",
+      "LOGO_ICON_COLOR": "Icon color",
+      "LOGO_ICON_COLOR_HINT": "Leave empty to contrast with the card color",
       "IS_FAVORITE": "Favorite",
       "USED_AT": "Used at",
       "CREATED_AT": "Created at",

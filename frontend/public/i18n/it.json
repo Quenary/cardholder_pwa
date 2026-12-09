@@ -52,7 +52,9 @@
     "NEW_ACCOUNT": "Nuovo account",
     "SIGNUP": "Registrati",
     "SIGNIN": "Hai già un account?",
-    "SUCCESS": "Account creato!"
+    "SUCCESS": "Account creato!",
+    "SETUP_TOKEN": "Token di configurazione",
+    "SETUP_HINT": "Nel log del server a una nuova installazione. Valido per 5 minuti."
   },
   "PASSWORD_RECOVERY": {
     "TITLE": "Recupero della password",
@@ -80,6 +82,13 @@
       "LOGO_SAVE_FIRST": "Salva la carta prima di aggiungere un logo.",
       "LOGO_UPLOAD": "Scegli un'immagine",
       "LOGO_REMOVE": "Rimuovi",
+      "LOGO_ICON": "Cerca icona",
+      "LOGO_ICON_TITLE": "Icona del marchio",
+      "LOGO_ICON_QUERY": "Ricerca",
+      "LOGO_ICON_EMPTY": "Nessuna icona trovata",
+      "LOGO_ICON_ERROR": "La ricerca delle icone non è disponibile",
+      "LOGO_ICON_COLOR": "Colore dell'icona",
+      "LOGO_ICON_COLOR_HINT": "Vuoto: contrasto con il colore della carta",
       "IS_FAVORITE": "Preferita",
       "USED_AT": "Usata il",
       "CREATED_AT": "Creata il",

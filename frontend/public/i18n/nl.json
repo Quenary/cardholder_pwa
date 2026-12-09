@@ -52,7 +52,9 @@
     "NEW_ACCOUNT": "Nieuwe gebruiker",
     "SIGNUP": "Registreren",
     "SIGNIN": "Heb je al een account?",
-    "SUCCESS": "Gebruiker aangemaakt!"
+    "SUCCESS": "Gebruiker aangemaakt!",
+    "SETUP_TOKEN": "Installatietoken",
+    "SETUP_HINT": "Staat in het serverlog bij een nieuwe installatie. 5 minuten geldig."
   },
   "PASSWORD_RECOVERY": {
     "TITLE": "Wachtwoord herstel",
@@ -80,6 +82,13 @@
       "LOGO_SAVE_FIRST": "Sla eerst de kaart op om een logo toe te voegen.",
       "LOGO_UPLOAD": "Kies een afbeelding",
       "LOGO_REMOVE": "Verwijderen",
+      "LOGO_ICON": "Pictogram zoeken",
+      "LOGO_ICON_TITLE": "Merkpictogram",
+      "LOGO_ICON_QUERY": "Zoeken",
+      "LOGO_ICON_EMPTY": "Geen pictogrammen gevonden",
+      "LOGO_ICON_ERROR": "Zoeken naar pictogrammen is niet beschikbaar",
+      "LOGO_ICON_COLOR": "Pictogramkleur",
+      "LOGO_ICON_COLOR_HINT": "Leeg houdt contrast met de kaartkleur",
       "IS_FAVORITE": "Favoriet",
       "USED_AT": "Gebruikt op",
       "CREATED_AT": "Aangemaakt op",

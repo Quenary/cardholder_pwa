@@ -1,0 +1,41 @@
+.icon-search {
+  &-query,
+  &-color {
+    width: 100%;
+  }
+
+  &-message {
+    margin: 0 0 8px;
+  }
+
+  &-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+    gap: 8px;
+  }
+
+  &-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 56px;
+    padding: 8px;
+    border: 1px solid var(--mat-sys-outline-variant);
+    border-radius: 8px;
+    background-color: #fff;
+    cursor: pointer;
+
+    img,
+    .icon-search-glyph {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .icon-search-glyph {
+      background-color: #212121;
+      mask: var(--icon-mask) center / contain no-repeat;
+      -webkit-mask: var(--icon-mask) center / contain no-repeat;
+    }
+  }
+}

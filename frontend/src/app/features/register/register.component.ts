@@ -1,4 +1,11 @@
-import { Component, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { Router, RouterLink } from '@angular/router';
@@ -24,7 +31,10 @@ import {
   MatSuffix,
   MatError,
 } from '@angular/material/input';
+import { MatHint } from '@angular/material/form-field';
 import { SnackService } from 'src/app/core/services/snack.service';
+import { Store } from '@ngrx/store';
+import { selectAppOwnerSetupRequired } from 'src/app/state/app.selectors';
 
 @Component({
   selector: 'app-register',
@@ -41,9 +51,11 @@ import { SnackService } from 'src/app/core/services/snack.service';
     ReactiveFormsModule,
     MatSuffix,
     MatError,
+    MatHint,
   ],
   templateUrl: './register.component.html',
   styleUrl: './register.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RegisterComponent {
   protected readonly passwordsMatchErrorStateMatcher =
@@ -52,8 +64,12 @@ export class RegisterComponent {
   private readonly router = inject(Router);
   private readonly translateService = inject(TranslateService);
   private readonly snackService = inject(SnackService);
+  private readonly store = inject(Store);
 
   protected readonly isLoading = signal(false);
+  protected readonly ownerSetupRequired = this.store.selectSignal(
+    selectAppOwnerSetupRequired,
+  );
   protected readonly hidePassword = signal(true);
   protected readonly hideConfirmPassword = signal(true);
   protected readonly form = new FormGroup<
@@ -76,9 +92,25 @@ export class RegisterComponent {
         Validators.required,
         Validators.email,
       ]),
+      setup_token: new FormControl<string>(null),
     },
     [passwordMatchValidator()],
   );
+  private readonly _ownerSetupValidators = effect(() => {
+    const required = this.ownerSetupRequired();
+    const control = this.form.controls.setup_token;
+    untracked(() => {
+      // null means the public settings have not arrived. Keep the token
+      // required so the form cannot claim the owner without it.
+      if (required !== false) {
+        control.setValidators(Validators.required);
+      } else {
+        control.clearValidators();
+        control.setValue(null);
+      }
+      control.updateValueAndValidity();
+    });
+  });
 
   protected onSubmit(): void {
     if (this.form.invalid) {

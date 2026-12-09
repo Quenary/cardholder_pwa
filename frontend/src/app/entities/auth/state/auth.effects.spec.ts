@@ -169,7 +169,29 @@ describe('AuthEffects login', () => {
     effects = TestBed.inject(AuthEffects);
   };
 
-  afterEach(() => TestBed.resetTestingModule());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    TestBed.resetTestingModule();
+  });
+
+  const holdCacheClear = () => {
+    const deleted: string[] = [];
+    let release: (names: string[]) => void;
+    const pending = new Promise<string[]>((resolve) => {
+      release = resolve;
+    });
+    vi.stubGlobal('caches', {
+      keys: () => pending,
+      delete: (name: string) => {
+        deleted.push(name);
+        return Promise.resolve(true);
+      },
+    });
+    return {
+      deleted,
+      release: () => release(['ngsw:/:1:data:api:cache']),
+    };
+  };
 
   describe('token$', () => {
     it('keeps the user on the form when a challenge comes back', () => {
@@ -191,8 +213,9 @@ describe('AuthEffects login', () => {
       expect(navigate).not.toHaveBeenCalled();
     });
 
-    it('navigates once tokens are issued', () => {
+    it('navigates once tokens are issued', async () => {
       setup(null);
+      const cache = holdCacheClear();
       token.mockReturnValue(of(NEW_TOKENS));
       const emitted: Action[] = [];
       effects.token$.subscribe((action) => {
@@ -206,7 +229,15 @@ describe('AuthEffects login', () => {
           body: { grant_type: 'password', username: 'a', password: 'b' },
         }),
       );
+      await Promise.resolve();
 
+      expect(emitted).toEqual([]);
+      expect(navigate).not.toHaveBeenCalled();
+
+      cache.release();
+      await vi.waitUntil(() => emitted.length === 1);
+
+      expect(cache.deleted).toEqual(['ngsw:/:1:data:api:cache']);
       expect(emitted).toEqual([
         AuthActions.tokenSuccess({ tokenResponse: NEW_TOKENS }),
       ]);
@@ -231,11 +262,28 @@ describe('AuthEffects login', () => {
       return emitted;
     };
 
-    it('navigates when the code is accepted', () => {
+    it('navigates when the code is accepted', async () => {
       setup(challenge);
+      const cache = holdCacheClear();
       tokenTwoFactor.mockReturnValue(of(NEW_TOKENS));
+      const emitted: Action[] = [];
+      effects.tokenTwoFactor$.subscribe((action) => {
+        emitted.push(action);
+        actions$.next(action);
+      });
+      effects.navigateAfterLogin$.subscribe();
 
-      expect(submit()).toEqual([
+      actions$.next(AuthActions.tokenTwoFactor({ code: '123456' }));
+      await Promise.resolve();
+
+      expect(emitted).toEqual([]);
+      expect(navigate).not.toHaveBeenCalled();
+
+      cache.release();
+      await vi.waitUntil(() => emitted.length === 1);
+
+      expect(cache.deleted).toEqual(['ngsw:/:1:data:api:cache']);
+      expect(emitted).toEqual([
         AuthActions.tokenSuccess({ tokenResponse: NEW_TOKENS }),
       ]);
       expect(navigate).toHaveBeenCalledWith(['/cards']);
