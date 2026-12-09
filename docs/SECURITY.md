@@ -95,6 +95,8 @@ Access tokens carry `typ: "access"`. A two-factor login challenge is a different
 
 ### Logos
 
+Brand-icon search downloads an SVG in the browser from `ICON_SEARCH_API_URL` (an empty value disables it) and uploads that file through the logo endpoint, so the same limits apply and the search text is sent to that host.
+
 Uploaded logos are size-capped, SVG is rasterised in a child process with a
 timeout, and the result is re-encoded to WebP before it is stored. The original
 bytes are never served back.

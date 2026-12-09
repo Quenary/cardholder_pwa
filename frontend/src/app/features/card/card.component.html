@@ -106,6 +106,17 @@
           <mat-icon>upload</mat-icon>
           {{ 'CARDS.CARD.LOGO_UPLOAD' | translate }}
         </button>
+        @if (iconSearchEnabled()) {
+          <button
+            mat-button
+            type="button"
+            id="card-logo-icon-search"
+            [disabled]="!card() || isLoading()"
+            (click)="onSearchIcon()">
+            <mat-icon>search</mat-icon>
+            {{ 'CARDS.CARD.LOGO_ICON' | translate }}
+          </button>
+        }
         @if (logoUrl()) {
           <button
             class="warn-color"

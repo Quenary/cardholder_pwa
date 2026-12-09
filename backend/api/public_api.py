@@ -60,7 +60,7 @@ async def settings(
             }
         )
 
-    public_keys = ["SMTP_DISABLED"]
+    public_keys = ["SMTP_DISABLED", "ICON_SEARCH_API_URL"]
     for pk in public_keys:
         value = getattr(Config, pk) if hasattr(Config, pk) else None
         result_list.append({"key": pk, "value": value})

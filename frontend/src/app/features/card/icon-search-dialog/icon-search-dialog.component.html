@@ -1,0 +1,42 @@
+<h2 mat-dialog-title>{{ 'CARDS.CARD.LOGO_ICON_TITLE' | translate }}</h2>
+<mat-dialog-content>
+  <mat-form-field class="icon-search-query">
+    <mat-label>{{ 'CARDS.CARD.LOGO_ICON_QUERY' | translate }}</mat-label>
+    <input
+      matInput
+      [formControl]="queryControl" />
+  </mat-form-field>
+  @if (isLoading()) {
+    <mat-spinner diameter="32" />
+  }
+  @if (error()) {
+    <p class="icon-search-message">
+      {{ 'CARDS.CARD.LOGO_ICON_ERROR' | translate }}
+    </p>
+  } @else if (showEmpty()) {
+    <p class="icon-search-message">
+      {{ 'CARDS.CARD.LOGO_ICON_EMPTY' | translate }}
+    </p>
+  }
+  <div class="icon-search-grid">
+    @for (icon of results(); track icon.id) {
+      <button
+        type="button"
+        class="icon-search-item"
+        [disabled]="picking()"
+        (click)="onPick(icon)">
+        <img
+          [src]="icon.previewUrl"
+          [alt]="icon.id" />
+      </button>
+    }
+  </div>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button
+    mat-button
+    type="button"
+    (click)="onClose()">
+    {{ 'GENERAL.CLOSE' | translate }}
+  </button>
+</mat-dialog-actions>

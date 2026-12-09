@@ -25,7 +25,7 @@ Elles tournent chez des hébergeurs gratuits, qui peuvent suspendre les conteneu
 - PWA, installable sur l'appareil depuis le navigateur et utilisable même hors ligne (en lecture seule)
 - Scan d'une carte à la caméra (lampe, caméra avant/arrière), ou saisie du code et de son type
 - La plupart des codes 2D et 1D sont pris en charge
-- Logos sur les cartes, en grille ou en grand format, favoris, recherche, tri et filtres
+- Logos sur les cartes, y compris des icônes de marque, en grille ou en grand format, favoris, recherche, tri et filtres
 - Code en plein écran avec inversion des couleurs, à présenter en caisse
 - Multi-utilisateur, avec les rôles propriétaire, administrateur et membre
 - Partage de cartes entre utilisateurs (une carte ou toutes d'un coup), que le destinataire accepte ou refuse

@@ -54,6 +54,12 @@ import { IsOldCodeType } from 'src/app/shared/pipes/is-old-code-type.pipe';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { Actions, ofType } from '@ngrx/effects';
 import { CardApiService } from 'src/app/entities/cards/cards-api.service';
+import { selectAppIconSearchApiUrl } from 'src/app/state/app.selectors';
+import {
+  IconSearchDialogComponent,
+  IIconSearchDialogData,
+  IIconSearchDialogResult,
+} from './icon-search-dialog/icon-search-dialog.component';
 
 @Component({
   selector: 'app-card',
@@ -98,6 +104,12 @@ export class CardComponent implements OnInit, OnDestroy {
   );
   protected readonly hasChanges = this.store.selectSignal(
     selectCardsActiveHasChanges,
+  );
+  private readonly iconSearchApiUrl = this.store.selectSignal(
+    selectAppIconSearchApiUrl,
+  );
+  protected readonly iconSearchEnabled = computed(
+    () => this.iconSearchApiUrl().trim().length > 0,
   );
   protected readonly form = new FormGroup<TInterfaceToForm<ICardBase>>({
     code: new FormControl<string>(null, [Validators.required]),
@@ -192,6 +204,39 @@ export class CardComponent implements OnInit, OnDestroy {
     if (id) {
       this.store.dispatch(CardsActions.removeLogo({ id }));
     }
+  }
+
+  protected onSearchIcon(): void {
+    const id = this.card()?.id;
+    const apiUrl = this.iconSearchApiUrl().trim();
+    if (!id || !apiUrl) {
+      return;
+    }
+    const data: IIconSearchDialogData = {
+      query: this.form.controls.name.value ?? '',
+      apiUrl,
+      color: this.form.controls.color.value,
+    };
+    this.matDialog
+      .open<
+        IconSearchDialogComponent,
+        IIconSearchDialogData,
+        IIconSearchDialogResult
+      >(IconSearchDialogComponent, {
+        width: 'min(480px, calc(100% - 32px))',
+        data,
+      })
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (result) => {
+          if (result?.file) {
+            this.store.dispatch(
+              CardsActions.setLogo({ id, file: result.file }),
+            );
+          }
+        },
+      });
   }
 
   private syncLogo(

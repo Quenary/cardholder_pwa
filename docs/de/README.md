@@ -25,7 +25,7 @@ Sie laufen bei kostenlosen Anbietern, die Container aussetzen können. Der erste
 - PWA – lässt sich aus dem Browser auf dem Gerät installieren und auch offline nutzen (nur lesend)
 - Karten mit der Kamera scannen (Taschenlampe, Front-/Rückkamera) oder Code und Typ eingeben
 - Die meisten 2D- und 1D-Codes werden unterstützt
-- Logos auf den Karten, als Raster oder große Karten, Favoriten, Suche, Sortierung und Filter
+- Logos auf den Karten, einschließlich Markenicons, als Raster oder große Karten, Favoriten, Suche, Sortierung und Filter
 - Code im Vollbild mit Farbumkehr, zum Vorzeigen an der Kasse
 - Mehrbenutzerbetrieb mit den Rollen Besitzer, Administrator und Mitglied
 - Karten mit anderen Benutzern teilen (eine oder alle auf einmal); der Empfänger nimmt an oder lehnt ab

@@ -25,7 +25,7 @@ Sono ospitate su servizi gratuiti, che possono sospendere i container. Il primo 
 - PWA: si installa sul dispositivo dal browser e funziona anche offline (sola lettura)
 - Scansione delle carte con la fotocamera (torcia, fotocamera anteriore/posteriore) o inserimento manuale del codice e del tipo
 - Sono supportati la maggior parte dei codici 2D e 1D
-- Loghi sulle carte, in griglia o in formato grande, preferiti, ricerca, ordinamento e filtri
+- Loghi sulle carte, incluse le icone dei marchi, in griglia o in formato grande, preferiti, ricerca, ordinamento e filtri
 - Codice a schermo intero con inversione dei colori, da mostrare alla cassa
 - Più utenti con i ruoli di proprietario, amministratore e membro
 - Condivisione delle carte tra utenti (una o tutte insieme), che il destinatario accetta o rifiuta

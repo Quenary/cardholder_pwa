@@ -25,7 +25,7 @@ It's powered by free providers and can be suspended, which will lead to a long i
 - PWA - you can install it on device from browser and use even offline (read-only)
 - Scan a card with the camera (torch, front/rear camera), or type the code and its type
 - Most 2D and 1D codes are supported
-- Logos on cards, a grid or large cards, favorites, search, sorting and filters
+- Logos on cards, including brand icons, a grid or large cards, favorites, search, sorting and filters
 - Full-screen code with color inversion, to show at the checkout
 - Multi-user support with owner, admin, and member roles
 - Card sharing between users (one card or all at once), which the recipient accepts or declines
