@@ -1,6 +1,31 @@
 # CHANGELOG
 
 
+## v1.20.0 (2026-12-09)
+
+### Bug Fixes
+
+- **frontend**: Show material icons when offline
+  ([`e3ec275`](https://github.com/Quenary/cardholder_pwa/commit/e3ec275f432420f31b8c6acc4ee3410647738aa6))
+
+- **security**: Clear api cache on login
+  ([`71bae9e`](https://github.com/Quenary/cardholder_pwa/commit/71bae9eb324290b610428f37fd8ea07c97caec29))
+
+- **security**: One owner on concurrent registration
+  ([`c40882b`](https://github.com/Quenary/cardholder_pwa/commit/c40882b299f246852e100fcc381ed7a1b70eef82))
+
+### Features
+
+- Card icon search with iconify api
+  ([`ef59754`](https://github.com/Quenary/cardholder_pwa/commit/ef59754b6d4280e7f8c4fa6ae1fb8424afb3274e))
+
+- **frontend**: Use the card color as the logo background
+  ([`a175179`](https://github.com/Quenary/cardholder_pwa/commit/a175179481802a029c5388c28c2f254a068eb74c))
+
+- **security**: Implement one-time setup token for first user (owner) registration
+  ([`dad6584`](https://github.com/Quenary/cardholder_pwa/commit/dad6584788682dc4eb7bb929143ab2d241fca1a4))
+
+
 ## v1.19.0 (2026-11-23)
 
 ### Bug Fixes
