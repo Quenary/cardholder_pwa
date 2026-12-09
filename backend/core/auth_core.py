@@ -7,7 +7,7 @@ import jwt
 from fastapi import Depends, HTTPException
 from fastapi.security import OAuth2PasswordBearer
 from jwt import PyJWTError as JWTError
-from sqlalchemy import func, or_, select, update
+from sqlalchemy import func, or_, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.config import Config
@@ -224,10 +224,27 @@ async def is_user_owner(
     raise HTTPException(403, "Not owner user")
 
 
+async def lock_registration(session: AsyncSession) -> None:
+    """Serialize sign-ups until this transaction commits.
+
+    Two requests that both see an empty user table would both become owner.
+    The settings row is the lock: SQLite ignores FOR UPDATE, so the lock is
+    the update, same as lock_user_row. The statement assigns the value to
+    itself and is not an ORM update, so updated_at stays put. It has to run
+    before any read of this row: a prior SELECT takes a shared lock, and two
+    of those then deadlock on PostgreSQL when both try to upgrade it.
+    """
+    await session.execute(
+        text("UPDATE settings SET value = value WHERE key = :key"),
+        {"key": ESettingKey.ALLOW_REGISTRATION},
+    )
+
+
 async def allow_registration(
     session: AsyncSession = Depends(get_async_session),
 ):
     """Check if user registration is allowed. Raise  403 on fail."""
+    await lock_registration(session)
     stmt = (
         select(SettingModel)
         .where(SettingModel.key == ESettingKey.ALLOW_REGISTRATION)

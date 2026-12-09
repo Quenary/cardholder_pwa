@@ -1,3 +1,4 @@
+import asyncio
 from unittest.mock import AsyncMock
 
 import pytest
@@ -6,10 +7,12 @@ from pytest_mock import MockerFixture
 
 from backend.api.user_api import create_user, update_user
 from backend.core.auth_core import get_password_hash, verify_password
+from backend.db.models.settings_model import SettingModel
 from backend.db.models.user_model import UserModel
+from backend.enums.settings_enum import ESettingKey
 from backend.enums.user_role_enum import EUserRole
 from backend.schemas.user_schema import UserCreateSchema, UserUpdateSchema
-from backend.testing import mock_session
+from backend.testing import mock_session, sqlite_db
 
 CURRENT_PASSWORD = "current1Q"
 _CREATE = {
@@ -52,22 +55,55 @@ def _creds_free(mocker: MockerFixture) -> None:
     )
 
 
+def _registration(name: str) -> UserCreateSchema:
+    return _get_user_create(
+        {
+            "username": name,
+            "email": f"{name}@example.com",
+            "password": "123456qQ",
+            "confirm_password": "123456qQ",
+        }
+    )
+
+
+async def _allow_registration(session) -> None:
+    session.add(
+        SettingModel(
+            key=ESettingKey.ALLOW_REGISTRATION,
+            value="true",
+            value_type="bool",
+        )
+    )
+    await session.commit()
+
+
 @pytest.mark.asyncio
-@pytest.mark.parametrize(
-    ("existing", "owner"),
-    [(None, True), (UserModel(id=1), False)],
-)
-async def test_the_first_account_is_the_owner(
-    mocker: MockerFixture, existing, owner: bool
-) -> None:
-    session = mock_session(scalar_one_or_none=existing)
-    _creds_free(mocker)
+async def test_the_first_account_is_the_owner(tmp_path) -> None:
+    async with sqlite_db(tmp_path / "users.db") as maker:
+        async with maker() as session:
+            await _allow_registration(session)
+            first = await create_user(_registration("first_user"), session, True)
+        async with maker() as session:
+            second = await create_user(_registration("second_user"), session, True)
 
-    result = await create_user(_get_user_create(), session, True)
+    assert first.role_code == EUserRole.OWNER
+    assert second.role_code == EUserRole.MEMBER
 
-    added = session.add.mock_calls[0].args[0]
-    assert (result.role_code == EUserRole.OWNER) is owner
-    assert (added.role_code == EUserRole.OWNER) is owner
+
+@pytest.mark.asyncio
+async def test_overlapping_registrations_produce_one_owner(tmp_path) -> None:
+    async with sqlite_db(tmp_path / "race.db") as maker:
+        async with maker() as session:
+            await _allow_registration(session)
+
+        async def register(name: str) -> EUserRole:
+            async with maker() as session:
+                created = await create_user(_registration(name), session, True)
+                return created.role_code
+
+        roles = await asyncio.gather(register("alpha_user"), register("beta_user"))
+
+    assert sorted(roles) == [EUserRole.MEMBER, EUserRole.OWNER]
 
 
 @pytest.mark.asyncio
