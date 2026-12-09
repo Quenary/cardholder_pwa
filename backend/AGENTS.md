@@ -6,7 +6,7 @@ General rules (scope, tests, checks) are in the root [AGENTS.md](../AGENTS.md). 
 
 ## Layout
 
-- `app.py` — FastAPI app (`root_path` from `Config.API_PATH`, default `/api`), router includes, `lifespan()`, validation error logging.
+- `app.py` — FastAPI app, router includes, `lifespan()`, validation error logging. `ApiRootPathMiddleware` sets the ASGI root path from `Config.API_PATH` (default `/api`) so that prefix is stripped before routing. Uvicorn must not receive the same prefix: it prepends `root_path` to the path.
 - `config.py` — `Config.load()` reads env once (JWT, DB, SMTP, logos, cleanup interval).
 - `dev.py` — local entry: Alembic `upgrade head`, then uvicorn with reload.
 - `start.py` — production-style entry (used in Docker).

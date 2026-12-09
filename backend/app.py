@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
+from starlette.types import ASGIApp, Receive, Scope, Send
 
 from backend.api import (
     admin_router,
@@ -48,7 +49,25 @@ async def lifespan(app: FastAPI):
         pass
 
 
-app = FastAPI(root_path=Config.API_PATH, lifespan=lifespan)
+class ApiRootPathMiddleware:
+    """Publish `Config.API_PATH` as the ASGI root path.
+
+    Starlette then strips that prefix before matching routes, so `/api/user`
+    and `/user` hit the same handler. Uvicorn's `root_path` is not this: it
+    prepends the prefix to the path the proxy already forwarded.
+    """
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] in ("http", "websocket") and Config.API_PATH:
+            scope["root_path"] = Config.API_PATH
+        await self.app(scope, receive, send)
+
+
+app = FastAPI(lifespan=lifespan)
+app.add_middleware(ApiRootPathMiddleware)
 
 
 @app.exception_handler(RequestValidationError)
