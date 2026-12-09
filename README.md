@@ -83,3 +83,5 @@ ghcr.io/quenary/cardholder_pwa:1
 # docker-compose.pg.yml | docker-compose.my.yml - for full-featured db (separate container in the app network by default)
 docker-compose -f <filename> up -d
 ```
+
+On a new install with no users, the server logs a one-time setup token (`docker logs`, valid for 5 minutes). The first registration needs that token and becomes the owner. Restart the container to get a new token after it expires. See [Account roles](/docs/ROLES.md).

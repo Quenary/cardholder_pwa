@@ -1,12 +1,13 @@
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select, text
+from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.config import Config
 from backend.core.secret_box import is_master_key_configured
 from backend.db.models.settings_model import SettingModel
+from backend.db.models.user_model import UserModel
 from backend.db.session import get_async_session
 from backend.enums.settings_enum import ESettingKey
 from backend.helpers.get_setting_typed_value import get_setting_typed_value
@@ -67,4 +68,6 @@ async def settings(
     result_list.append(
         {"key": "TWO_FACTOR_AVAILABLE", "value": is_master_key_configured()}
     )
+    user_count = await session.scalar(select(func.count()).select_from(UserModel))
+    result_list.append({"key": "OWNER_SETUP_REQUIRED", "value": user_count == 0})
     return result_list

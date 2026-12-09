@@ -21,6 +21,7 @@ class UserCreateSchema(BaseModel):
     email: EmailStr
     password: str
     confirm_password: str
+    setup_token: str | None = None
 
     @field_validator("username")
     @classmethod

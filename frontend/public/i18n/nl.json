@@ -52,7 +52,9 @@
     "NEW_ACCOUNT": "Nieuwe gebruiker",
     "SIGNUP": "Registreren",
     "SIGNIN": "Heb je al een account?",
-    "SUCCESS": "Gebruiker aangemaakt!"
+    "SUCCESS": "Gebruiker aangemaakt!",
+    "SETUP_TOKEN": "Installatietoken",
+    "SETUP_HINT": "Staat in het serverlog bij een nieuwe installatie. 5 minuten geldig."
   },
   "PASSWORD_RECOVERY": {
     "TITLE": "Wachtwoord herstel",

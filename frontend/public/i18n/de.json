@@ -52,7 +52,9 @@
     "NEW_ACCOUNT": "Neues Konto",
     "SIGNUP": "Registrieren",
     "SIGNIN": "Sie haben bereits ein Konto?",
-    "SUCCESS": "Konto erstellt!"
+    "SUCCESS": "Konto erstellt!",
+    "SETUP_TOKEN": "Einrichtungstoken",
+    "SETUP_HINT": "Steht im Server-Log bei einer neuen Installation. 5 Minuten gültig."
   },
   "PASSWORD_RECOVERY": {
     "TITLE": "Passwort zurücksetzen",

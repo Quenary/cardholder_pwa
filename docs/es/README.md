@@ -85,3 +85,5 @@ ghcr.io/quenary/cardholder_pwa:1
 # docker-compose.pg.yml | docker-compose.my.yml - para una base completa (contenedor aparte en la red de la app por defecto)
 docker-compose -f <archivo> up -d
 ```
+
+En una instalación nueva sin usuarios, el servidor escribe un token de un solo uso en el registro (`docker logs`, válido 5 minutos). La primera cuenta lo necesita y pasa a ser el propietario. Reinicia el contenedor para obtener otro cuando caduque. Consulta [Roles de las cuentas](/docs/ROLES.md).

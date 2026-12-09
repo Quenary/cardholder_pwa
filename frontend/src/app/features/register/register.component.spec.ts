@@ -6,6 +6,9 @@ import { Mocked } from 'vitest';
 import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { Component } from '@angular/core';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { ITestAppState, testAppState } from 'src/testing';
+import { EPublicSettingKey } from 'src/app/entities/public/public-interface';
 
 @Component({})
 class DummyComponent {}
@@ -31,6 +34,7 @@ describe('RegisterComponent', () => {
           },
         ]),
         provideTranslateService(),
+        provideMockStore({ initialState: testAppState }),
         {
           provide: UserApiService,
           useValue: userApiServiceMock,
@@ -46,11 +50,24 @@ describe('RegisterComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  function render(ownerSetup: boolean | 'missing'): RegisterComponent {
+    const settings =
+      ownerSetup === 'missing'
+        ? []
+        : [{ key: EPublicSettingKey.OWNER_SETUP_REQUIRED, value: ownerSetup }];
+    const state: ITestAppState = {
+      ...testAppState,
+      app: { ...testAppState.app, settings },
+    };
+    TestBed.inject(MockStore).setState(state);
+    fixture = TestBed.createComponent(RegisterComponent);
+    fixture.detectChanges();
+    return fixture.componentInstance;
+  }
+
   describe('onSubmit', () => {
     it('calls create when valid', () => {
-      fixture = TestBed.createComponent(RegisterComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
+      component = render(false);
 
       component['form'].patchValue({
         username: 'user1',
@@ -63,12 +80,14 @@ describe('RegisterComponent', () => {
       component['onSubmit']();
 
       expect(userApiServiceMock.create).toHaveBeenCalledTimes(1);
+      expect(fixture.nativeElement.querySelector('#setup_token')).toBeNull();
+      expect(userApiServiceMock.create).toHaveBeenCalledWith(
+        expect.objectContaining({ setup_token: null }),
+      );
     });
 
     it('does not call create when invalid', () => {
-      fixture = TestBed.createComponent(RegisterComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
+      component = render(false);
 
       component['form'].patchValue({});
       component['onSubmit']();
@@ -98,6 +117,55 @@ describe('RegisterComponent', () => {
       component['onSubmit']();
 
       expect(userApiServiceMock.create).toHaveBeenCalledTimes(0);
+    });
+  });
+
+  describe('owner setup', () => {
+    it('shows the token field and blocks submit without it', () => {
+      const component = render(true);
+
+      expect(fixture.nativeElement.querySelector('#setup_token')).toBeTruthy();
+      component['form'].patchValue({
+        username: 'user1',
+        email: 'testemail@google.com',
+        password: '123456Qq',
+        confirm_password: '123456Qq',
+      });
+      component['onSubmit']();
+
+      expect(userApiServiceMock.create).not.toHaveBeenCalled();
+    });
+
+    it('keeps the token required until settings arrive', () => {
+      const component = render('missing');
+
+      expect(fixture.nativeElement.querySelector('#setup_token')).toBeTruthy();
+      component['form'].patchValue({
+        username: 'user1',
+        email: 'testemail@google.com',
+        password: '123456Qq',
+        confirm_password: '123456Qq',
+      });
+      component['onSubmit']();
+
+      expect(userApiServiceMock.create).not.toHaveBeenCalled();
+    });
+
+    it('sends the token', () => {
+      const component = render(true);
+
+      component['form'].patchValue({
+        username: 'user1',
+        email: 'testemail@google.com',
+        password: '123456Qq',
+        confirm_password: '123456Qq',
+        setup_token: 'setup-token',
+      });
+      component['onSubmit']();
+
+      expect(userApiServiceMock.create).toHaveBeenCalledWith(
+        expect.objectContaining({ setup_token: 'setup-token' }),
+      );
     });
   });
 });

@@ -85,3 +85,5 @@ ghcr.io/quenary/cardholder_pwa:1
 # docker-compose.pg.yml | docker-compose.my.yml - fuer eine vollwertige Datenbank (standardmaessig eigener Container im Netz der App)
 docker-compose -f <Datei> up -d
 ```
+
+Bei einer neuen Installation ohne Benutzer schreibt der Server ein einmaliges Einrichtungstoken ins Log (`docker logs`, 5 Minuten gültig). Die erste Registrierung braucht dieses Token und wird zum Owner. Nach Ablauf liefert ein Neustart des Containers ein neues Token. Siehe [Kontenrollen](/docs/ROLES.md).

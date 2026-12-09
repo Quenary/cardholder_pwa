@@ -52,7 +52,9 @@
     "NEW_ACCOUNT": "新しいアカウント",
     "SIGNUP": "登録する",
     "SIGNIN": "アカウントをお持ちの方",
-    "SUCCESS": "アカウントを作成しました！"
+    "SUCCESS": "アカウントを作成しました！",
+    "SETUP_TOKEN": "セットアップトークン",
+    "SETUP_HINT": "新規インストール時にサーバーログへ出力されます。有効期限は5分です。"
   },
   "PASSWORD_RECOVERY": {
     "TITLE": "パスワードの再設定",

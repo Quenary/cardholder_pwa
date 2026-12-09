@@ -10,6 +10,10 @@ from backend.core.auth_core import (
     lock_registration,
     verify_password,
 )
+from backend.core.owner_setup import (
+    assert_owner_setup_token,
+    consume_owner_setup_token,
+)
 from backend.core.user_core import delete_user as _delete_user
 from backend.db.models.password_recovery_code_model import (
     PasswordRecoveryCodeModel,
@@ -48,10 +52,14 @@ async def create_user(
         email=user.email,
         hashed_password=get_password_hash(user.password),
     )
-    if not existing:
+    first_account = not existing
+    if first_account:
+        assert_owner_setup_token(user.setup_token)
         new_user.role_code = EUserRole.OWNER
     session.add(new_user)
     await session.commit()
+    if first_account:
+        consume_owner_setup_token()
     await session.refresh(new_user)
     return new_user
 

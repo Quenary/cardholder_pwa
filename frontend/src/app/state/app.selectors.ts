@@ -47,6 +47,18 @@ export const selectAppTwoFactorAvailable = createSelector(_selectApp, (state) =>
     false,
   ),
 );
+export const selectAppOwnerSetupRequired = createSelector(
+  _selectApp,
+  (state): boolean | null => {
+    const item = state.settings.find(
+      (setting) => setting.key === EPublicSettingKey.OWNER_SETUP_REQUIRED,
+    );
+    if (!item) {
+      return null;
+    }
+    return item.value === true;
+  },
+);
 export const selectAppIconSearchApiUrl = createSelector(_selectApp, (state) =>
   _selectAppSettingValue(
     state.settings,

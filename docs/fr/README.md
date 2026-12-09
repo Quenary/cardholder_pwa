@@ -85,3 +85,5 @@ ghcr.io/quenary/cardholder_pwa:1
 # docker-compose.pg.yml | docker-compose.my.yml - pour une base complete (conteneur separe dans le reseau de l'app par defaut)
 docker-compose -f <fichier> up -d
 ```
+
+Lors d'une nouvelle installation sans utilisateur, le serveur écrit un jeton à usage unique dans le journal (`docker logs`, valable 5 minutes). La première inscription l'exige et ce compte devient propriétaire. Redémarrez le conteneur pour en obtenir un nouveau après expiration. Voir [Rôles des comptes](/docs/ROLES.md).

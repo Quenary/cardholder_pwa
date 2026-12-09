@@ -1,8 +1,21 @@
 import pytest
 import pytest_asyncio
 
+import backend.core.owner_setup as owner_setup
 from backend.app import app
 from backend.testing import sqlite_db
+
+
+@pytest.fixture(autouse=True)
+def reset_owner_setup_token():
+    """The setup token is process memory. Keep tests from sharing one."""
+    owner_setup._token = None
+    owner_setup._expires_at = None
+    owner_setup._issued = False
+    yield
+    owner_setup._token = None
+    owner_setup._expires_at = None
+    owner_setup._issued = False
 
 
 @pytest.fixture(autouse=True)

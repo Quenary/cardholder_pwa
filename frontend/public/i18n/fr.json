@@ -52,7 +52,9 @@
     "NEW_ACCOUNT": "Nouveau compte",
     "SIGNUP": "S'inscrire",
     "SIGNIN": "Vous avez déjà un compte ?",
-    "SUCCESS": "Compte créé !"
+    "SUCCESS": "Compte créé !",
+    "SETUP_TOKEN": "Jeton de configuration",
+    "SETUP_HINT": "Dans le journal du serveur lors d'une nouvelle installation. Valable 5 minutes."
   },
   "PASSWORD_RECOVERY": {
     "TITLE": "Récupération du mot de passe",
