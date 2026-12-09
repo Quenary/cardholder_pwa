@@ -37,7 +37,14 @@
             "stylePreprocessorOptions": {
               "includePaths": ["src"]
             },
-            "styles": ["src/styles.scss", "src/theme.scss"],
+            "styles": [
+              "src/styles.scss",
+              "src/theme.scss",
+              "node_modules/@fontsource/roboto/300.css",
+              "node_modules/@fontsource/roboto/400.css",
+              "node_modules/@fontsource/roboto/500.css",
+              "node_modules/@fontsource/material-icons/400.css"
+            ],
             "scripts": []
           },
           "configurations": {

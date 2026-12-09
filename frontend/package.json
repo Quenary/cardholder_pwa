@@ -55,6 +55,8 @@
     "@angular/service-worker": "^22.2.2",
     "@bwip-js/browser": "^4.7.0",
     "@ericblade/quagga2": "^1.12.1",
+    "@fontsource/material-icons": "^5.3.1",
+    "@fontsource/roboto": "^5.3.1",
     "@ngrx/effects": "^22.0.1",
     "@ngrx/store": "^22.0.1",
     "@ngrx/store-devtools": "^22.0.1",

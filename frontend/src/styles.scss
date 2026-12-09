@@ -14,6 +14,26 @@ body {
   font-family: Roboto, 'Helvetica Neue', sans-serif;
 }
 
+// Class shipped by fonts.googleapis.com/icon?family=Material+Icons.
+// Angular Material sizes the mat-icon box, but does not set this font.
+// font-size 24px is the preferred icon size from that stylesheet.
+.material-icons {
+  font-family: 'Material Icons';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-feature-settings: 'liga';
+  font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+}
+
 // Animation for cards loading
 .animated-placeholder {
   animation-name: placeholderAnimation;
