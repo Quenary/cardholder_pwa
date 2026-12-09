@@ -46,10 +46,14 @@ export class AuthEffects {
       ofType(AuthActions.token),
       switchMap((action) =>
         this.authApiService.token(action.body).pipe(
-          map((response) =>
+          switchMap((response) =>
             isTwoFactorChallenge(response)
-              ? AuthActions.tokenTwoFactorRequired({ challenge: response })
-              : AuthActions.tokenSuccess({ tokenResponse: response }),
+              ? of(AuthActions.tokenTwoFactorRequired({ challenge: response }))
+              : from(clearApiCache()).pipe(
+                  map(() =>
+                    AuthActions.tokenSuccess({ tokenResponse: response }),
+                  ),
+                ),
           ),
           catchError((error) => of(AuthActions.tokenError({ error }))),
         ),
@@ -83,7 +87,11 @@ export class AuthEffects {
             code: action.code,
           })
           .pipe(
-            map((tokenResponse) => AuthActions.tokenSuccess({ tokenResponse })),
+            switchMap((tokenResponse) =>
+              from(clearApiCache()).pipe(
+                map(() => AuthActions.tokenSuccess({ tokenResponse })),
+              ),
+            ),
             catchError((error: HttpErrorResponse) => {
               if (this.isExpiredChallenge(error)) {
                 this.snackService.error(
