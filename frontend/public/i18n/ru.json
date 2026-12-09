@@ -87,6 +87,8 @@
       "LOGO_ICON_QUERY": "Поиск",
       "LOGO_ICON_EMPTY": "Иконки не найдены",
       "LOGO_ICON_ERROR": "Поиск иконок недоступен",
+      "LOGO_ICON_COLOR": "Цвет знака",
+      "LOGO_ICON_COLOR_HINT": "Пустое поле — контраст к цвету карты",
       "IS_FAVORITE": "Избранное",
       "USED_AT": "Дата использования",
       "CREATED_AT": "Дата создания",

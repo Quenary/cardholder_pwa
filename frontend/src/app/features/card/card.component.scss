@@ -48,8 +48,8 @@
       align-items: center;
       justify-content: center;
       border-radius: 8px;
-      // Same reasoning as the list: a light chip so logos drawn for white
-      // backgrounds stay readable in the dark theme.
+      // White only when the card has no color, so a logo drawn for a light
+      // chip stays readable in the dark theme. A card color overrides this.
       background-color: #fff;
       overflow: hidden;
       padding: 6px;

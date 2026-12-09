@@ -87,6 +87,8 @@
       "LOGO_ICON_QUERY": "Search",
       "LOGO_ICON_EMPTY": "No icons found",
       "LOGO_ICON_ERROR": "Icon search is unavailable",
+      "LOGO_ICON_COLOR": "Icon color",
+      "LOGO_ICON_COLOR_HINT": "Leave empty to contrast with the card color",
       "IS_FAVORITE": "Favorite",
       "USED_AT": "Used at",
       "CREATED_AT": "Created at",

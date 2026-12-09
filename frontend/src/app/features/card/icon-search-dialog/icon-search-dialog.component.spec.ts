@@ -59,10 +59,58 @@ describe('IconSearchDialogComponent', () => {
 
     expect(iconSearchService.download).toHaveBeenCalledWith(
       'https://api.iconify.design',
-      hit,
+      expect.objectContaining({
+        id: hit.id,
+        prefix: hit.prefix,
+        name: hit.name,
+      }),
       '#112233',
+      null,
     );
+    expect(
+      fixture.nativeElement.querySelector('.icon-search-item').style
+        .backgroundColor,
+    ).toBe('rgb(17, 34, 51)');
+    expect(
+      fixture.nativeElement.querySelector('.icon-search-glyph').style
+        .backgroundColor,
+    ).toBe('rgb(255, 255, 255)');
     expect(dialogRef.close).toHaveBeenCalledWith({ file });
+  });
+
+  it('repaints a monochrome icon when a glyph color is chosen', async () => {
+    const { fixture, iconSearchService } = setup();
+
+    await fixture.whenStable();
+    fixture.detectChanges();
+    fixture.componentInstance['glyphControl'].setValue('#c62828');
+    fixture.detectChanges();
+
+    const glyph = fixture.nativeElement.querySelector('.icon-search-glyph');
+    const mask = glyph.style.getPropertyValue('--icon-mask');
+
+    expect(glyph.style.backgroundColor).toBe('rgb(198, 40, 40)');
+    expect(mask).toBe(`url(${hit.previewUrl})`);
+    expect(mask).not.toContain('color=');
+    expect(iconSearchService.search).toHaveBeenCalledTimes(1);
+  });
+
+  it('downloads the chosen glyph color', async () => {
+    const { fixture, iconSearchService } = setup();
+
+    await fixture.whenStable();
+    fixture.detectChanges();
+    fixture.componentInstance['glyphControl'].setValue('#c62828');
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('.icon-search-item').click();
+    await fixture.whenStable();
+
+    expect(iconSearchService.download).toHaveBeenCalledWith(
+      'https://api.iconify.design',
+      expect.objectContaining({ id: hit.id }),
+      '#112233',
+      '#c62828',
+    );
   });
 
   it('closes without a file', () => {

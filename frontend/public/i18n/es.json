@@ -87,6 +87,8 @@
       "LOGO_ICON_QUERY": "Búsqueda",
       "LOGO_ICON_EMPTY": "No se han encontrado iconos",
       "LOGO_ICON_ERROR": "La búsqueda de iconos no está disponible",
+      "LOGO_ICON_COLOR": "Color del icono",
+      "LOGO_ICON_COLOR_HINT": "Vacío contrasta con el color de la tarjeta",
       "IS_FAVORITE": "Favorita",
       "USED_AT": "Usada el",
       "CREATED_AT": "Creada el",

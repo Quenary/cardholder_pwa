@@ -44,31 +44,86 @@ const expandHex = (color: string): string | null => {
 };
 
 /**
+ * Black or white against an expanded `#rrggbb`, same threshold as
+ * `GetOnColorPipe` (relative luminance above 0.5 is black).
+ */
+const onColor = (expanded: string): string => {
+  const r = parseInt(expanded.slice(1, 3), 16) / 255;
+  const g = parseInt(expanded.slice(3, 5), 16) / 255;
+  const b = parseInt(expanded.slice(5, 7), 16) / 255;
+  const luminance = 0.299 * r + 0.587 * g + 0.114 * b;
+  return luminance > 0.5 ? '#000000' : '#ffffff';
+};
+
+/**
+ * Chip behind a logo. An empty or invalid color stays white, which is also
+ * the background the fallback glyph is drawn for.
+ */
+export const logoChipBackground = (color: string | null): string =>
+  (color && expandHex(color)) || '#fff';
+
+/**
  * Color query for a monochrome set. Color sets stay untouched.
- * An empty or invalid card color falls back to a dark glyph so it stays
- * visible on the white logo chip.
+ * An explicit glyph color wins. Otherwise the glyph contrasts with the chip,
+ * and an empty or invalid chip color falls back to a dark glyph.
  */
 export const brandIconColor = (
   prefix: string,
-  cardColor: string | null,
+  chipColor: string | null,
+  glyphColor: string | null,
 ): string | null => {
   if (!MONOCHROME_PREFIXES.has(prefix)) {
     return null;
   }
-  return (cardColor && expandHex(cardColor)) || FALLBACK_COLOR;
+  const glyph = glyphColor && expandHex(glyphColor);
+  if (glyph) {
+    return glyph;
+  }
+  const chip = chipColor && expandHex(chipColor);
+  if (!chip) {
+    return FALLBACK_COLOR;
+  }
+  return onColor(chip);
+};
+
+/** SVG address with no color query, so a preview can be cached and tinted locally. */
+export const brandIconAssetUrl = (
+  apiUrl: string,
+  prefix: string,
+  name: string,
+): string =>
+  joinApi(
+    apiUrl,
+    `${encodeURIComponent(prefix)}/${encodeURIComponent(name)}.svg`,
+  ).toString();
+
+/**
+ * Iconify monochrome SVGs use `currentColor`. Replacing it here avoids a
+ * second request per icon: the color query is a different cache key and a
+ * full grid of them trips the host rate limit.
+ */
+export const colorizeMonochromeSvg = (
+  svg: string,
+  color: string | null,
+): string => {
+  if (!color || !svg.includes('currentColor')) {
+    return svg;
+  }
+  return svg.replaceAll('currentColor', color);
 };
 
 export const brandIconSvgUrl = (
   apiUrl: string,
   prefix: string,
   name: string,
-  cardColor: string | null,
+  chipColor: string | null,
+  glyphColor: string | null,
 ): string => {
   const url = joinApi(
     apiUrl,
     `${encodeURIComponent(prefix)}/${encodeURIComponent(name)}.svg`,
   );
-  const color = brandIconColor(prefix, cardColor);
+  const color = brandIconColor(prefix, chipColor, glyphColor);
   if (color) {
     url.searchParams.set('color', color);
   }
@@ -115,11 +170,7 @@ const readIcons = (body: unknown): string[] => {
   return icons.filter((item): item is string => typeof item === 'string');
 };
 
-const toIcons = (
-  apiUrl: string,
-  ids: readonly string[],
-  cardColor: string | null,
-): IBrandIcon[] => {
+const toIcons = (apiUrl: string, ids: readonly string[]): IBrandIcon[] => {
   const icons: IBrandIcon[] = [];
   for (const id of ids) {
     const parsed = parseBrandIconId(id);
@@ -130,12 +181,7 @@ const toIcons = (
       id,
       prefix: parsed.prefix,
       name: parsed.name,
-      previewUrl: brandIconSvgUrl(
-        apiUrl,
-        parsed.prefix,
-        parsed.name,
-        cardColor,
-      ),
+      previewUrl: brandIconAssetUrl(apiUrl, parsed.prefix, parsed.name),
     });
   }
   return icons;
@@ -150,7 +196,6 @@ export class IconSearchService {
   async search(
     apiUrl: string,
     query: string,
-    cardColor: string | null,
     signal?: AbortSignal,
   ): Promise<IBrandIcon[]> {
     const response = await fetch(brandIconSearchUrl(apiUrl, query), {
@@ -162,23 +207,27 @@ export class IconSearchService {
       throw new Error('icon search failed');
     }
     const icons = readIcons(await response.json());
-    return toIcons(apiUrl, icons, cardColor);
+    return toIcons(apiUrl, icons);
   }
 
   async download(
     apiUrl: string,
     icon: IBrandIcon,
-    cardColor: string | null,
+    chipColor: string | null,
+    glyphColor: string | null,
     signal?: AbortSignal,
   ): Promise<File> {
     const response = await fetch(
-      brandIconSvgUrl(apiUrl, icon.prefix, icon.name, cardColor),
+      brandIconAssetUrl(apiUrl, icon.prefix, icon.name),
       { signal, credentials: 'omit' },
     );
     if (!response.ok) {
       throw new Error('icon download failed');
     }
-    const body = await response.text();
+    const body = colorizeMonochromeSvg(
+      await response.text(),
+      brandIconColor(icon.prefix, chipColor, glyphColor),
+    );
     if (body.length > MAX_SVG_LENGTH || !body.includes('<svg')) {
       throw new Error('icon download failed');
     }

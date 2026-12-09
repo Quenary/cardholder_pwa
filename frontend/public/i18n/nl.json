@@ -87,6 +87,8 @@
       "LOGO_ICON_QUERY": "Zoeken",
       "LOGO_ICON_EMPTY": "Geen pictogrammen gevonden",
       "LOGO_ICON_ERROR": "Zoeken naar pictogrammen is niet beschikbaar",
+      "LOGO_ICON_COLOR": "Pictogramkleur",
+      "LOGO_ICON_COLOR_HINT": "Leeg houdt contrast met de kaartkleur",
       "IS_FAVORITE": "Favoriet",
       "USED_AT": "Gebruikt op",
       "CREATED_AT": "Aangemaakt op",

@@ -1,5 +1,7 @@
 @if (card()?.has_logo) {
-  <div class="card-preview-logo">
+  <div
+    class="card-preview-logo"
+    [style.background-color]="card()?.color || '#fff'">
     @if (card() | cardLogo | async; as logo) {
       <img
         [src]="logo"

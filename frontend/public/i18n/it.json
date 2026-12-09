@@ -87,6 +87,8 @@
       "LOGO_ICON_QUERY": "Ricerca",
       "LOGO_ICON_EMPTY": "Nessuna icona trovata",
       "LOGO_ICON_ERROR": "La ricerca delle icone non è disponibile",
+      "LOGO_ICON_COLOR": "Colore dell'icona",
+      "LOGO_ICON_COLOR_HINT": "Vuoto: contrasto con il colore della carta",
       "IS_FAVORITE": "Preferita",
       "USED_AT": "Usata il",
       "CREATED_AT": "Creata il",

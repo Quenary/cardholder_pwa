@@ -6,6 +6,24 @@
       matInput
       [formControl]="queryControl" />
   </mat-form-field>
+  <mat-form-field class="icon-search-color">
+    <mat-label>{{ 'CARDS.CARD.LOGO_ICON_COLOR' | translate }}</mat-label>
+    <input
+      matInput
+      type="color"
+      id="icon-search-color"
+      [formControl]="glyphControl" />
+    @if (glyphColor()) {
+      <button
+        mat-icon-button
+        matSuffix
+        type="button"
+        (click)="glyphControl.setValue(null)">
+        <mat-icon>clear</mat-icon>
+      </button>
+    }
+    <mat-hint>{{ 'CARDS.CARD.LOGO_ICON_COLOR_HINT' | translate }}</mat-hint>
+  </mat-form-field>
   @if (isLoading()) {
     <mat-spinner diameter="32" />
   }
@@ -19,15 +37,24 @@
     </p>
   }
   <div class="icon-search-grid">
-    @for (icon of results(); track icon.id) {
+    @for (icon of icons(); track icon.id) {
       <button
         type="button"
         class="icon-search-item"
+        [style.background-color]="chipBackground()"
         [disabled]="picking()"
         (click)="onPick(icon)">
-        <img
-          [src]="icon.previewUrl"
-          [alt]="icon.id" />
+        @if (icon.glyph) {
+          <span
+            class="icon-search-glyph"
+            [attr.aria-label]="icon.id"
+            [style.background-color]="icon.glyph"
+            [style.--icon-mask]="'url(' + icon.previewUrl + ')'"></span>
+        } @else {
+          <img
+            [src]="icon.previewUrl"
+            [alt]="icon.id" />
+        }
       </button>
     }
   </div>

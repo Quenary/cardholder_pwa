@@ -7,7 +7,9 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { MatButton } from '@angular/material/button';
+import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatHint, MatSuffix } from '@angular/material/form-field';
+import { MatIcon } from '@angular/material/icon';
 import {
   MatDialogActions,
   MatDialogContent,
@@ -29,7 +31,12 @@ import {
   startWith,
   switchMap,
 } from 'rxjs';
-import { IBrandIcon, IconSearchService } from '../icon-search.service';
+import {
+  brandIconColor,
+  IBrandIcon,
+  IconSearchService,
+  logoChipBackground,
+} from '../icon-search.service';
 
 export interface IIconSearchDialogData {
   query: string;
@@ -49,8 +56,12 @@ export interface IIconSearchDialogResult {
     MatDialogContent,
     MatDialogActions,
     MatButton,
+    MatIconButton,
+    MatIcon,
     MatFormField,
     MatLabel,
+    MatHint,
+    MatSuffix,
     MatInput,
     MatProgressSpinner,
     TranslatePipe,
@@ -69,6 +80,25 @@ export class IconSearchDialogComponent {
 
   protected readonly queryControl = new FormControl(this.data.query ?? '', {
     nonNullable: true,
+  });
+  /** Empty means the glyph contrasts with the card color. */
+  protected readonly glyphControl = new FormControl<string | null>(null);
+  protected readonly glyphColor = toSignal(this.glyphControl.valueChanges, {
+    initialValue: this.glyphControl.value,
+  });
+  protected readonly chipBackground = computed(() =>
+    logoChipBackground(this.data.color),
+  );
+  /**
+   * Glyph tint only. The SVG address stays fixed so a color change does not
+   * ask the icon host for every tile again.
+   */
+  protected readonly icons = computed(() => {
+    const glyph = this.glyphColor();
+    return this.results().map((icon) => ({
+      ...icon,
+      glyph: brandIconColor(icon.prefix, this.data.color, glyph),
+    }));
   });
   protected readonly results = signal<IBrandIcon[]>([]);
   protected readonly isLoading = signal(
@@ -103,11 +133,7 @@ export class IconSearchDialogComponent {
           this.error.set(false);
           this.isLoading.set(true);
           return from(
-            this.iconSearchService.search(
-              this.data.apiUrl,
-              query,
-              this.data.color,
-            ),
+            this.iconSearchService.search(this.data.apiUrl, query),
           ).pipe(
             catchError(() => {
               this.error.set(true);
@@ -128,7 +154,12 @@ export class IconSearchDialogComponent {
     this.picking.set(true);
     this.error.set(false);
     void this.iconSearchService
-      .download(this.data.apiUrl, icon, this.data.color)
+      .download(
+        this.data.apiUrl,
+        icon,
+        this.data.color,
+        this.glyphControl.value,
+      )
       .then((file) => this.dialogRef.close({ file }))
       .catch(() => {
         this.error.set(true);

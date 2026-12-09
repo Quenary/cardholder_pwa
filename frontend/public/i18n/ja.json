@@ -87,6 +87,8 @@
       "LOGO_ICON_QUERY": "検索",
       "LOGO_ICON_EMPTY": "アイコンが見つかりません",
       "LOGO_ICON_ERROR": "アイコン検索を利用できません",
+      "LOGO_ICON_COLOR": "アイコンの色",
+      "LOGO_ICON_COLOR_HINT": "空欄のときはカードの色に対してコントラストを取ります",
       "IS_FAVORITE": "お気に入り",
       "USED_AT": "使用日時",
       "CREATED_AT": "作成日時",

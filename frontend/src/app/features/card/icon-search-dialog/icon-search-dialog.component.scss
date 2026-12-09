@@ -1,5 +1,6 @@
 .icon-search {
-  &-query {
+  &-query,
+  &-color {
     width: 100%;
   }
 
@@ -24,10 +25,17 @@
     background-color: #fff;
     cursor: pointer;
 
-    img {
+    img,
+    .icon-search-glyph {
       width: 100%;
       height: 100%;
       object-fit: contain;
+    }
+
+    .icon-search-glyph {
+      background-color: #212121;
+      mask: var(--icon-mask) center / contain no-repeat;
+      -webkit-mask: var(--icon-mask) center / contain no-repeat;
     }
   }
 }

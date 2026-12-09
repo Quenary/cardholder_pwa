@@ -111,12 +111,16 @@ export class CardComponent implements OnInit, OnDestroy {
   protected readonly iconSearchEnabled = computed(
     () => this.iconSearchApiUrl().trim().length > 0,
   );
+  protected readonly logoChipColor = computed(() => this.formColor() || '#fff');
   protected readonly form = new FormGroup<TInterfaceToForm<ICardBase>>({
     code: new FormControl<string>(null, [Validators.required]),
     code_type: new FormControl<string>(null, [Validators.required]),
     name: new FormControl<string>(null, [Validators.required]),
     description: new FormControl<string>(null),
     color: new FormControl<string>(null, [Validators.pattern(ERegexp.color)]),
+  });
+  private readonly formColor = toSignal(this.form.controls.color.valueChanges, {
+    initialValue: this.form.controls.color.value,
   });
   protected readonly codeTypeAutocompleteList = computed(() => {
     let codeType = this.codeType();

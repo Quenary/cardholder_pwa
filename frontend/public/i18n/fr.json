@@ -87,6 +87,8 @@
       "LOGO_ICON_QUERY": "Recherche",
       "LOGO_ICON_EMPTY": "Aucune icône trouvée",
       "LOGO_ICON_ERROR": "La recherche d'icônes est indisponible",
+      "LOGO_ICON_COLOR": "Couleur de l'icône",
+      "LOGO_ICON_COLOR_HINT": "Vide : contraste avec la couleur de la carte",
       "IS_FAVORITE": "Favori",
       "USED_AT": "Date d'utilisation",
       "CREATED_AT": "Date de création",
