@@ -28,6 +28,7 @@ as the database, so a single backup covers everything.
 
 import multiprocessing
 import os
+import shutil
 import tempfile
 import uuid
 from io import BytesIO
@@ -173,6 +174,16 @@ def save_logo(raw: bytes) -> str:
     return file_name
 
 
+def copy_logo(file_name: str | None) -> str | None:
+    """A second copy of a stored logo, so that every card owns its file."""
+    source = logo_path(file_name) if file_name else None
+    if not source:
+        return None
+    copy = f"{uuid.uuid4().hex}{_OUTPUT_SUFFIX}"
+    shutil.copyfile(source, os.path.join(_logo_dir(), copy))
+    return copy
+
+
 def logo_path(file_name: str) -> str | None:
     """Absolute path of a stored logo, or None when it is missing.
 
@@ -181,7 +192,7 @@ def logo_path(file_name: str) -> str | None:
     """
     if not file_name or "/" in file_name or "\\" in file_name or ".." in file_name:
         return None
-    path = os.path.join(_logo_dir(), file_name)
+    path = os.path.join(Config.LOGO_DIR, file_name)
     return path if os.path.isfile(path) else None
 
 

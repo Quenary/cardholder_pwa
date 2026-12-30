@@ -74,3 +74,34 @@ body {
   --mat-snackbar-supporting-text-color: var(--mat-sys-on-primary);
   --mat-snack-bar-button-color: var(--mat-sys-on-primary);
 }
+
+// The card code opens as a sheet from the bottom of the screen.
+.cdk-overlay-pane.code-sheet {
+  align-self: flex-end;
+  width: min(100%, 520px) !important;
+  max-width: 100% !important;
+  height: auto !important;
+  max-height: 96dvh !important;
+
+  .mat-mdc-dialog-surface {
+    border-radius: 28px 28px 0 0;
+  }
+
+  .mat-mdc-dialog-container,
+  .mdc-dialog__container,
+  app-card-code-viewer-dialog {
+    max-height: 96dvh;
+  }
+
+  app-card-code-viewer-dialog {
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .cdk-overlay-pane.code-sheet {
+    width: min(100%, 820px) !important;
+  }
+}

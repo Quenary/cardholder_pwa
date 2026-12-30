@@ -43,61 +43,204 @@
     </button>
 
     <button
-      mat-fab
+      class="cards-header-layout"
+      mat-icon-button
       [matBadge]="filtersCount()"
       [matBadgeHidden]="!filtersCount()"
       (click)="openSortFilterDialog()">
       <mat-icon>filter_list</mat-icon>
     </button>
-
-    <button
-      class="accent-color"
-      mat-fab
-      routerLink="/cards/new">
-      <mat-icon>add</mat-icon>
-    </button>
   </section>
+
+  <button
+    class="cards-add-photos"
+    mat-mini-fab
+    type="button"
+    [attr.aria-label]="'HOUSEHOLD.PHOTO_ADD' | translate"
+    [title]="'HOUSEHOLD.PHOTO_ADD' | translate"
+    (click)="addCamera.click()">
+    <mat-icon>add_a_photo</mat-icon>
+  </button>
+  <input
+    #addCamera
+    type="file"
+    accept="image/*"
+    capture="environment"
+    hidden
+    (change)="addFromCamera(addCamera)" />
+
+  <button
+    class="cards-add"
+    mat-fab
+    extended
+    routerLink="/cards/new">
+    <mat-icon>add</mat-icon>
+    {{ 'HOUSEHOLD.ADD_CARD' | translate }}
+  </button>
+
+  @if (favoriteCards().length > 0) {
+    <div class="cards-section-divider">
+      <mat-icon>favorite</mat-icon>
+      <span>{{ 'HOUSEHOLD.FAVORITES' | translate }}</span>
+      <button
+        mat-icon-button
+        type="button"
+        class="cards-expand"
+        [attr.aria-expanded]="favoritesOpen()"
+        [attr.aria-label]="
+          (favoritesOpen() ? 'HOUSEHOLD.COLLAPSE' : 'HOUSEHOLD.EXPAND')
+            | translate
+        "
+        (click)="toggleFavorites()">
+        <mat-icon>{{
+          favoritesOpen() ? 'expand_less' : 'expand_more'
+        }}</mat-icon>
+      </button>
+    </div>
+    <section
+      class="cards-favorites"
+      [class.open]="favoritesOpen()">
+      @for (card of favoriteCards(); track card.id) {
+        <div class="cards-favorites-item">
+          <div
+            matRipple
+            role="button"
+            tabindex="0"
+            [attr.aria-label]="card.name"
+            (click)="showCode(card)"
+            (keydown.enter)="showCode(card)">
+            <app-card-tile [card]="card" />
+          </div>
+          <div class="cards-favorites-footer">
+            <span>{{ card.name }}</span>
+            <mat-icon
+              role="button"
+              tabindex="0"
+              (click)="toggleFavorite(card)"
+              (keydown.enter)="toggleFavorite(card)"
+              >favorite</mat-icon
+            >
+            <mat-icon [routerLink]="['/cards', card.id]">edit_note</mat-icon>
+          </div>
+        </div>
+      }
+    </section>
+  }
+
+  @if (nearby.searching() && nearbyCards().length === 0) {
+    <p
+      class="cards-location-off"
+      role="status">
+      <mat-icon>my_location</mat-icon>
+      {{ 'HOUSEHOLD.LOCATING' | translate }}
+    </p>
+  } @else if (nearby.state() === 'failed') {
+    <p class="cards-location-off">
+      <mat-icon>location_searching</mat-icon>
+      {{ 'HOUSEHOLD.LOCATION_FAILED' | translate }}
+      <button
+        mat-button
+        type="button"
+        (click)="nearby.refresh(true)">
+        {{ 'HOUSEHOLD.RETRY' | translate }}
+      </button>
+    </p>
+  }
+
+  @if (nearby.state() === 'denied') {
+    <p class="cards-location-off">
+      <mat-icon>location_off</mat-icon>
+      {{ 'HOUSEHOLD.LOCATION_OFF' | translate }}
+    </p>
+  }
+
+  @if (nearbyCards().length > 0) {
+    <div class="cards-section-divider">
+      <mat-icon>near_me</mat-icon>
+      <span>{{ 'HOUSEHOLD.NEARBY' | translate }}</span>
+    </div>
+    <section class="cards-list cards-nearby">
+      @for (item of nearbyCards(); track item.card_id) {
+        <div class="cards-list-item">
+          <div
+            matRipple
+            role="button"
+            tabindex="0"
+            [attr.aria-label]="item.card.name"
+            (click)="showCode(item.card)"
+            (keydown.enter)="showCode(item.card)">
+            <app-card-tile [card]="item.card" />
+          </div>
+          <div class="cards-nearby-footer">
+            <span class="cards-nearby-name">{{ item.card.name }}</span>
+            <mat-icon
+              role="button"
+              tabindex="0"
+              [class.warn-color]="item.card.is_favorite"
+              [attr.aria-label]="'HOUSEHOLD.FAVORITES' | translate"
+              [attr.aria-pressed]="item.card.is_favorite"
+              (click)="toggleFavorite(item.card)"
+              (keydown.enter)="toggleFavorite(item.card)"
+              >{{
+                item.card.is_favorite ? 'favorite' : 'favorite_outline'
+              }}</mat-icon
+            >
+            <mat-icon [routerLink]="['/cards', item.card.id]"
+              >edit_note</mat-icon
+            >
+          </div>
+          <div class="cards-nearby-where">
+            <span class="cards-nearby-shop">{{ item.shop }}</span>
+            <span class="cards-nearby-distance">· {{ item.distance }} m</span>
+          </div>
+        </div>
+      }
+    </section>
+    <div class="cards-section-divider cards-line">
+      <mat-icon>style</mat-icon>
+      <span>{{ 'HOUSEHOLD.OTHER_CARDS' | translate }}</span>
+    </div>
+  }
 
   <section
     class="cards-list"
     [class.large]="layout() === 'large'">
-    @if (isLoading()) {
+    @if (isLoading() && cards().length === 0) {
       @for (pc of cardsPlaceholder; track pc) {
         <div class="cards-list-item animated-placeholder"> </div>
       }
     } @else {
-      @for (card of cards(); track card.id) {
-        <div
-          class="cards-list-item"
-          matRipple
-          [routerLink]="['/cards', card.id]">
-          <app-card-preview
-            class="cards-list-item-preview"
-            [card]="card"
-            [interactive]="true"
-            (previewClick)="updateUsedDate(card)">
-          </app-card-preview>
+      @for (card of otherCards(); track card.id) {
+        <div class="cards-list-item">
+          <div
+            matRipple
+            role="button"
+            tabindex="0"
+            [attr.aria-label]="card.name"
+            (click)="showCode(card)"
+            (keydown.enter)="showCode(card)">
+            <app-card-tile [card]="card" />
+          </div>
           <section class="cards-list-item-footer">
             <span class="cards-list-item-footer-text">
               {{ card.name }}
             </span>
             <section class="cards-list-item-footer-icons">
-              @if (card.is_favorite) {
-                <mat-icon
-                  class="warn-color"
-                  (click)="$event.stopPropagation(); toggleFavorite(card);"
-                  >favorite</mat-icon
-                >
-              } @else {
-                <mat-icon
-                  (click)="$event.stopPropagation(); toggleFavorite(card);"
-                  >favorite_outline</mat-icon
-                >
-              }
-              <mat-icon class="accent-color"> edit_note </mat-icon>
               @if (card | isOldCodeType) {
                 <mat-icon class="warn-color"> warning </mat-icon>
               }
+              @if (card.is_favorite) {
+                <mat-icon
+                  class="warn-color"
+                  (click)="toggleFavorite(card)"
+                  >favorite</mat-icon
+                >
+              } @else {
+                <mat-icon (click)="toggleFavorite(card)"
+                  >favorite_outline</mat-icon
+                >
+              }
+              <mat-icon [routerLink]="['/cards', card.id]">edit_note</mat-icon>
             </section>
           </section>
         </div>
@@ -124,11 +267,7 @@
           (click)="showSharedCardCode(item.card)"
           (keydown.enter)="showSharedCardCode(item.card)"
           (keydown.space)="$event.preventDefault(); showSharedCardCode(item.card)">
-          <app-card-preview
-            class="cards-list-item-preview"
-            [card]="item.card"
-            [interactive]="false">
-          </app-card-preview>
+          <app-card-tile [card]="item.card" />
           <section class="cards-list-item-footer">
             <span class="cards-list-item-footer-text">
               {{ item.card.name }}
@@ -141,4 +280,22 @@
       }
     </section>
   }
+}
+
+@if (showParent()) {
+  <footer class="cards-credits">
+    <a
+      href="https://logo.dev"
+      target="_blank"
+      rel="noopener"
+      >Logos provided by Logo.dev</a
+    >
+    · Wikimedia Commons · ©
+    <a
+      href="https://www.openstreetmap.org/copyright"
+      target="_blank"
+      rel="noopener"
+      >OpenStreetMap</a
+    >
+  </footer>
 }

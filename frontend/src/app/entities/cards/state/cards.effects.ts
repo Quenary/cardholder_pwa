@@ -82,14 +82,13 @@ export class CardsEffects {
     ),
   );
 
-  createSuccess$ = createEffect(
+  /** A saved card closes: logo and color are chosen from its name. */
+  closeSaved$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(CardsActions.createSuccess),
-        tap((action) => {
-          this.router.navigate([`/cards/${action.info.id}`], {
-            replaceUrl: true,
-          });
+        ofType(CardsActions.createSuccess, CardsActions.updateSuccess),
+        tap(() => {
+          void this.router.navigate(['/cards'], { replaceUrl: true });
         }),
       ),
     { dispatch: false },

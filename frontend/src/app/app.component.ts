@@ -1,4 +1,11 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { HouseholdSettingsService } from './household/settings.service';
+import { Component, computed, effect, inject, signal } from '@angular/core';
+import { HolderMenuComponent } from './household/holder-menu.component';
+import { HoldersService } from './household/holders.service';
+import { NearbyService } from './household/nearby.service';
+import { LocationDialogComponent } from './household/location-dialog.component';
+import { MatDialog } from '@angular/material/dialog';
+import { HouseholdSessionService } from './household/session.service';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { MatBadge } from '@angular/material/badge';
 import {
@@ -50,7 +57,9 @@ interface INavItem {
     MatIconButton,
     MatProgressSpinner,
     MatBadge,
+    HolderMenuComponent,
   ],
+  host: { '(document:visibilitychange)': 'onVisible()' },
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
 })
@@ -115,6 +124,47 @@ export class AppComponent {
    * Side nav opened flag
    */
   protected readonly sidenavOpened = signal(false);
+
+  private readonly household = inject(HouseholdSessionService);
+  private readonly holders = inject(HoldersService);
+  private readonly nearby = inject(NearbyService);
+
+  private readonly dialog = inject(MatDialog);
+  private locationAsked = false;
+  /** Created at start, so the chosen theme applies right away. */
+  protected readonly householdSettings = inject(HouseholdSettingsService);
+
+  constructor() {
+    // Once per start of the app, when the position has been refused.
+    effect(() => {
+      if (this.nearby.state() === 'denied' && !this.locationAsked) {
+        this.locationAsked = true;
+        this.dialog.open(LocationDialogComponent, {
+          width: 'min(440px, calc(100% - 32px))',
+        });
+      }
+    });
+    effect(() => {
+      if (this.isAuthorized()) {
+        this.holders.load();
+        this.nearby.refresh();
+      }
+    });
+    void this.household.renewAccessIfExpired();
+  }
+
+  /** Behind Cloudflare Access there is one shared account and no menu. */
+  protected isHousehold(): boolean {
+    return this.household.isHousehold();
+  }
+
+  protected onVisible(): void {
+    if (document.visibilityState === 'visible' && this.isAuthorized()) {
+      void this.household.renewAccessIfExpired();
+      this.holders.load();
+      this.nearby.refresh();
+    }
+  }
 
   private readonly isAdmin = this.store.selectSignal(selectUserIsAdmin);
   private readonly navTranslations = toSignal(

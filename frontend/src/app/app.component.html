@@ -32,11 +32,13 @@
     @if (isAuthorized()) {
       @defer {
         <mat-toolbar class="mat-toolbar sidenav-container-content-toolbar">
-          <button
-            mat-icon-button
-            (click)="sidenavOpened.set(!sidenavOpened())">
-            <mat-icon>menu</mat-icon>
-          </button>
+          @if (!isHousehold()) {
+            <button
+              mat-icon-button
+              (click)="sidenavOpened.set(!sidenavOpened())">
+              <mat-icon>menu</mat-icon>
+            </button>
+          }
           <span class="sidenav-container-content-toolbar-title">
             {{ 'GENERAL.TITLE' | translate }}
           </span>
@@ -48,6 +50,7 @@
               </mat-icon>
             </section>
           }
+          <app-holder-menu class="sidenav-container-content-toolbar-holder" />
         </mat-toolbar>
       }
     }

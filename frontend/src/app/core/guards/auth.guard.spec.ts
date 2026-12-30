@@ -9,6 +9,8 @@ import { firstValueFrom, Observable } from 'rxjs';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ITestAppState, testAppState } from 'src/testing';
 import { Mocked } from 'vitest';
+import { of } from 'rxjs';
+import { HouseholdSessionService } from 'src/app/household/session.service';
 
 describe('authGuard', () => {
   let storeMock: MockStore;
@@ -25,6 +27,10 @@ describe('authGuard', () => {
       providers: [
         provideMockStore({ initialState }),
         { provide: Router, useValue: routerMock },
+        {
+          provide: HouseholdSessionService,
+          useValue: { signIn: () => of(false) },
+        },
       ],
     });
 

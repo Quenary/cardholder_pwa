@@ -20,6 +20,11 @@ class CardModel(BaseModel):
     code_type: Mapped[str] = mapped_column(String, nullable=False)
     name: Mapped[str] = mapped_column(String, nullable=False)
     description: Mapped[Text | None] = mapped_column(Text, nullable=True)
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    brand_domain: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    logo_pending: Mapped[bool] = mapped_column(
+        default=False, server_default="0", nullable=False
+    )
     color: Mapped[str | None] = mapped_column(String, nullable=True)
     # File name only (never a path): the image lives in Config.LOGO_DIR.
     # Keeping it out of the database keeps dumps small and restores simple.
@@ -27,6 +32,7 @@ class CardModel(BaseModel):
     is_favorite: Mapped[bool] = mapped_column(
         Boolean, server_default=text("FALSE"), default=False, nullable=False
     )
+    holder_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
     used_at: Mapped[datetime] = mapped_column(DateTime, nullable=True)
     user_id: Mapped[int] = mapped_column(
         Integer, ForeignKey("users.id"), index=True, nullable=False

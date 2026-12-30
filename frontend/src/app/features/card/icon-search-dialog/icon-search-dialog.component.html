@@ -1,11 +1,70 @@
 <h2 mat-dialog-title>{{ 'CARDS.CARD.LOGO_ICON_TITLE' | translate }}</h2>
 <mat-dialog-content>
   <mat-form-field class="icon-search-query">
+    <mat-label>{{ 'HOUSEHOLD.LOGO_LINK' | translate }}</mat-label>
+    <input
+      matInput
+      type="url"
+      inputmode="url"
+      #link
+      (keydown.enter)="onLink(link.value)" />
+    <button
+      mat-icon-button
+      matSuffix
+      type="button"
+      [disabled]="picking()"
+      [attr.aria-label]="'HOUSEHOLD.LOGO_LINK' | translate"
+      (click)="onLink(link.value)">
+      <mat-icon>download</mat-icon>
+    </button>
+    @if (linkError()) {
+      <mat-hint role="alert">{{
+        'HOUSEHOLD.LOGO_LINK_ERROR' | translate
+      }}</mat-hint>
+    }
+  </mat-form-field>
+  <mat-form-field class="icon-search-query">
     <mat-label>{{ 'CARDS.CARD.LOGO_ICON_QUERY' | translate }}</mat-label>
     <input
       matInput
       [formControl]="queryControl" />
   </mat-form-field>
+  @if (brands().length) {
+    <h4>Logo.dev</h4>
+    <div class="icon-search-grid">
+      @for (brand of brands(); track brand.domain) {
+        <button
+          type="button"
+          class="icon-search-item"
+          [title]="brand.name + ' - ' + brand.domain"
+          (click)="onPickBrand(brand)">
+          <img
+            [src]="brand.preview"
+            [alt]="brand.name" />
+        </button>
+      }
+    </div>
+  }
+  @if (wikiLogos().length) {
+    <h4>{{ 'HOUSEHOLD.WIKI' | translate }}</h4>
+    <div class="icon-search-grid">
+      @for (logo of wikiLogos(); track logo.url) {
+        <button
+          type="button"
+          class="icon-search-item"
+          [title]="logo.title"
+          [disabled]="picking()"
+          (click)="onPickWiki(logo)">
+          <img
+            [src]="logo.url"
+            [alt]="logo.title" />
+        </button>
+      }
+    </div>
+  }
+  @if (brands().length || wikiLogos().length) {
+    <h4>{{ 'HOUSEHOLD.ICONS' | translate }}</h4>
+  }
   <mat-form-field class="icon-search-color">
     <mat-label>{{ 'CARDS.CARD.LOGO_ICON_COLOR' | translate }}</mat-label>
     <input

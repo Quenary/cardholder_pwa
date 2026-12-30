@@ -10,13 +10,25 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 from backend.api import (
     admin_router,
     auth_router,
+    brand_router,
+    card_photo_router,
     card_router,
     card_share_router,
+    cf_router,
+    duplicate_router,
+    export_router,
+    holder_router,
+    import_router,
+    logo_link_router,
+    nearby_router,
     password_recovery_router,
+    photo_router,
     public_router,
+    shop_router,
     two_factor_router,
     user_router,
 )
+from backend.api.brand_api import brand_queue
 from backend.config import Config
 from backend.core.owner_setup import issue_owner_setup_token
 from backend.core.two_factor_core import warn_if_two_factor_key_unusable
@@ -38,15 +50,13 @@ async def lifespan(app: FastAPI):
     await warn_if_two_factor_key_unusable()
     async with _async_session_maker() as session:
         await issue_owner_setup_token(session)
-    task = asyncio.create_task(cleanup())
+    tasks = [asyncio.create_task(cleanup()), asyncio.create_task(brand_queue())]
 
     yield  # app runs
 
-    task.cancel()
-    try:
-        await task
-    except asyncio.CancelledError:
-        pass
+    for task in tasks:
+        task.cancel()
+    await asyncio.gather(*tasks, return_exceptions=True)
 
 
 class ApiRootPathMiddleware:
@@ -88,6 +98,17 @@ async def log_request_validation_error(request: Request, exc: RequestValidationE
 
 
 app.include_router(auth_router)
+app.include_router(card_photo_router)
+app.include_router(duplicate_router)
+app.include_router(logo_link_router)
+app.include_router(photo_router)
+app.include_router(import_router)
+app.include_router(shop_router)
+app.include_router(brand_router)
+app.include_router(export_router)
+app.include_router(cf_router)
+app.include_router(holder_router)
+app.include_router(nearby_router)
 app.include_router(user_router)
 app.include_router(two_factor_router)
 app.include_router(card_share_router)

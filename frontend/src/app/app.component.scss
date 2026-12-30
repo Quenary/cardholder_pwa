@@ -25,11 +25,15 @@
 
       &-toolbar {
         &-title {
-          margin-left: 16px;
+          margin-left: 8px;
+          font-weight: 700;
+        }
+        &-holder {
+          margin-left: auto;
         }
         &-connection {
           display: inline-flex;
-          margin-left: auto;
+          margin-left: 12px;
           gap: 8px;
         }
       }

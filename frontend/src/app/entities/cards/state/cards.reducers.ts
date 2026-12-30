@@ -60,6 +60,8 @@ export const cardsReducer = createReducer(
       name: null,
       description: null,
       color: null,
+      holder_id: null,
+      notes: null,
     };
     const hasChanges = Object.entries(payload.form).some(
       ([k, v]) => v != info[k as keyof ICardBase],

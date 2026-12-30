@@ -33,7 +33,9 @@ export class CardLogoPipe implements PipeTransform {
     inject(DestroyRef).onDestroy(() => this.revoke());
   }
 
-  transform(card: ICard | null | undefined): Observable<SafeUrl | null> {
+  transform(
+    card: Partial<ICard> | null | undefined,
+  ): Observable<SafeUrl | null> {
     if (!card?.id || !card.has_logo) {
       return of(null);
     }

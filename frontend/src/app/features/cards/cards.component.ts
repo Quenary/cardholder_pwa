@@ -1,5 +1,6 @@
+import { MatButton } from '@angular/material/button';
 import { Component, computed, effect, inject, signal } from '@angular/core';
-import { RouterLink, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { CardsActions } from 'src/app/entities/cards/state/cards.actions';
 import {
@@ -23,9 +24,17 @@ import {
   selectCardsList,
 } from 'src/app/entities/cards/state/cards.selectors';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { MatFabButton, MatIconButton } from '@angular/material/button';
+import {
+  MatFabButton,
+  MatMiniFabButton,
+  MatIconButton,
+} from '@angular/material/button';
 import { CardCodeViewerDialogComponent } from 'src/app/shared/components/card-code-viewer/card-code-viewer.component';
-import { CardPreviewComponent } from 'src/app/shared/components/card-preview/card-preview.component';
+import { CardTileComponent } from 'src/app/household/card-tile.component';
+import { HoldersService } from 'src/app/household/holders.service';
+import { HouseholdSettingsService } from 'src/app/household/settings.service';
+import { CameraHandoverService } from 'src/app/household/camera-handover.service';
+import { NearbyService } from 'src/app/household/nearby.service';
 import { IsOldCodeType } from 'src/app/shared/pipes/is-old-code-type.pipe';
 import { MatDialog } from '@angular/material/dialog';
 import {
@@ -45,6 +54,7 @@ type TCardLayout = 'grid' | 'large';
 @Component({
   selector: 'app-cards',
   imports: [
+    MatButton,
     RouterOutlet,
     MatAutocomplete,
     MatOption,
@@ -58,8 +68,9 @@ type TCardLayout = 'grid' | 'large';
     ReactiveFormsModule,
     MatRipple,
     MatFabButton,
+    MatMiniFabButton,
     MatIconButton,
-    CardPreviewComponent,
+    CardTileComponent,
     RouterLink,
     IsOldCodeType,
     MatBadgeModule,
@@ -68,9 +79,14 @@ type TCardLayout = 'grid' | 'large';
   styleUrl: './cards.component.scss',
 })
 export class CardsComponent {
+  private readonly cameraHandoverService = inject(CameraHandoverService);
+  private readonly router = inject(Router);
   private readonly store = inject(Store);
   private readonly matDialog = inject(MatDialog);
   private readonly cardShareApiService = inject(CardShareApiService);
+
+  private readonly holders = inject(HoldersService);
+  protected readonly nearby = inject(NearbyService);
 
   protected readonly showParent = signal<boolean>(true);
   protected readonly cardsPlaceholder: number[] = Array(6).fill(Math.random());
@@ -103,9 +119,20 @@ export class CardsComponent {
     const sorting = this._sorting();
     const filters = this._filters();
     cards = [...cards];
+    const holder = this.holders.selectedId();
+    if (holder) {
+      // Cards of nobody in particular are everybody's.
+      cards = cards.filter(
+        (item) => !item.holder_id || item.holder_id === holder,
+      );
+    }
     if (search) {
       search = search.toLowerCase();
-      cards = cards.filter((item) => item.name.toLowerCase().includes(search));
+      cards = cards.filter((item) =>
+        [item.name, item.description, item.notes, item.code].some((text) =>
+          text?.toLowerCase().includes(search),
+        ),
+      );
     }
     if (sorting) {
       cards = Sorting.sortBy(cards, sorting, ECardFieldType[sorting.key]);
@@ -114,6 +141,37 @@ export class CardsComponent {
       cards = Filter.filterBy(cards, f, ECardFieldType[f.key]);
     }
     return cards.sort((a, b) => +b.is_favorite - +a.is_favorite);
+  });
+  private readonly settings = inject(HouseholdSettingsService);
+  /** The favorites row, opened to show them all at once. */
+  protected readonly favoritesOpen = signal(
+    localStorage.getItem('favorites_open') === 'yes',
+  );
+
+  /** Cards of nearby shops, closest first. */
+  protected readonly nearbyCards = computed(() => {
+    const keep = this.settings.keepFavorites();
+    const byId = new Map(
+      this.cards()
+        .filter((card) => keep || !card.is_favorite)
+        .map((card) => [card.id, card]),
+    );
+    return this.nearby
+      .cards()
+      .filter((item) => byId.has(item.card_id))
+      .map((item) => ({ ...item, card: byId.get(item.card_id) }));
+  });
+  /** Favorites, always in a row at the top. */
+  protected readonly favoriteCards = computed(() =>
+    this.cards().filter((card) => card.is_favorite),
+  );
+  /** The other cards with no shop in range, listed under the line. */
+  protected readonly otherCards = computed(() => {
+    const near = new Set(this.nearbyCards().map((item) => item.card_id));
+    const keep = this.settings.keepFavorites();
+    return this.cards().filter(
+      (card) => (keep || !card.is_favorite) && !near.has(card.id),
+    );
   });
   /**
    * Filtered autocomplete list
@@ -197,10 +255,25 @@ export class CardsComponent {
     });
   }
 
+  /** The camera must open from this tap; the new card screen reads the photo. */
+  protected addFromCamera(input: HTMLInputElement): void {
+    const files = Array.from(input.files ?? []);
+    input.value = '';
+    if (!files.length) return;
+    this.cameraHandoverService.handOver(files);
+    void this.router.navigate(['/cards/new']);
+  }
+
   protected toggleLayout(): void {
     const layout = this.layout() === 'grid' ? 'large' : 'grid';
     this.layout.set(layout);
     localStorage.setItemJson(ELocalStorageKey.CARD_LAYOUT, layout);
+  }
+
+  protected toggleFavorites(): void {
+    const open = !this.favoritesOpen();
+    this.favoritesOpen.set(open);
+    localStorage.setItem('favorites_open', open ? 'yes' : 'no');
   }
 
   protected toggleFavorite(card: ICard): void {

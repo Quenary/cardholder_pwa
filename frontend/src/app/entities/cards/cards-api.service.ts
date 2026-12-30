@@ -11,7 +11,9 @@ export class CardApiService extends BaseApiService<'cards'> {
   protected override readonly prefix = 'cards';
 
   create(body: ICardBase): Observable<ICard> {
-    return this.httpClient.post<ICard>(`${this.basePath}`, body);
+    return this.httpClient.post<ICard>(`${this.basePath}`, body, {
+      params: { engine: localStorage.getItem('logo_engine') ?? 'logodev' },
+    });
   }
 
   read(cardId: number): Observable<ICard> {
@@ -61,6 +63,21 @@ export class CardApiService extends BaseApiService<'cards'> {
     // handler runs — which is why the server log is only the access line.
     form.append('file', file, filenameFor(file));
     return this.httpClient.post<ICard>(`${this.basePath}/${cardId}/logo`, form);
+  }
+
+  /** Logo and color of a brand, fetched and stored by the server. */
+  setBrand(cardId: number, domain: string): Observable<ICard> {
+    return this.httpClient.post<ICard>(`${this.basePath}/${cardId}/brand`, {
+      domain,
+    });
+  }
+
+  /** Forget the logo chosen by hand and look it up again. */
+  reloadBrand(cardId: number): Observable<ICard> {
+    return this.httpClient.post<ICard>(
+      `${this.basePath}/${cardId}/brand/reload`,
+      {},
+    );
   }
 
   deleteLogo(cardId: number): Observable<ICard> {

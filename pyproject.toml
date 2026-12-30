@@ -17,9 +17,12 @@ dependencies = [
     "pillow>=13.0.0",
     "pydantic[email]>=2.14.4",
     "pyjwt>=2.15.1",
+    "pypdf>=7.4.2",
     "python-multipart>=0.0.34",
+    "pyzipper>=0.4.0",
     "sqlalchemy[asyncio]>=2.1.10",
     "uvicorn>=0.56.0",
+    "zxing-cpp>=3.2.3",
 ]
 
 [tool.uv]

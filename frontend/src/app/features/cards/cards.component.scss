@@ -8,7 +8,7 @@
     padding-top: 16px;
     width: 100%;
     display: inline-flex;
-    gap: 16px;
+    gap: 8px;
     position: sticky;
     top: 0;
     z-index: 1;
@@ -23,6 +23,151 @@
     .cards-header-layout {
       flex-shrink: 0;
       margin: 4px -8px 0;
+    }
+  }
+
+  .cards-add {
+    position: fixed;
+    right: 20px;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    z-index: 2;
+  }
+
+  // Above "Add card": many cards at once, from photos.
+  .cards-add-photos {
+    position: fixed;
+    right: 20px;
+    bottom: calc(88px + env(safe-area-inset-bottom));
+    z-index: 2;
+  }
+
+  .cards-location-off {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 8px;
+    font: var(--mat-sys-body-small);
+  }
+
+  // One row only, scrolled sideways; the next card peeks in to say so.
+  .cards-favorites {
+    width: 100%;
+    display: flex;
+    flex-shrink: 0;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding-bottom: 8px;
+
+    // All at once, like the other cards.
+    &.open {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 14px 12px;
+      overflow: visible;
+    }
+
+    &-item {
+      flex: 0 0 min(42%, 180px);
+      min-width: 0;
+      scroll-snap-align: start;
+      cursor: pointer;
+    }
+
+    &-footer {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 2px 0 4px;
+      font: var(--mat-sys-title-small);
+
+      span {
+        margin-right: auto;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+
+      mat-icon {
+        flex-shrink: 0;
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+      }
+    }
+  }
+
+  // Same grid as the other cards, without the room for the floating button.
+  .cards-list.cards-nearby {
+    padding-bottom: 0;
+
+    &-where,
+    .cards-nearby-where {
+      font: var(--mat-sys-label-medium);
+    }
+  }
+
+  .cards-expand {
+    margin-left: auto;
+  }
+
+  .cards-nearby-footer {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 2px 0 4px;
+
+    .cards-nearby-name {
+      margin-right: auto;
+      font: var(--mat-sys-title-small);
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    mat-icon {
+      flex-shrink: 0;
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+    }
+  }
+
+  // The shop name gives way; the distance is always read in full.
+  .cards-nearby-where {
+    display: flex;
+    gap: 4px;
+    min-width: 0;
+    padding-left: 4px;
+    font: var(--mat-sys-label-medium);
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  .cards-nearby-shop {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .cards-nearby-distance {
+    flex-shrink: 0;
+  }
+
+  .cards-line {
+    padding-top: 16px;
+    border-top: 1px solid var(--mat-sys-outline-variant);
+  }
+
+  .cards-credits {
+    width: 100%;
+    padding: 0 0 88px;
+    text-align: center;
+    font-size: 11px;
+    color: #a0a0a0;
+
+    a {
+      color: inherit;
     }
   }
 
@@ -46,7 +191,8 @@
     width: 100%;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 16px 12px;
+    gap: 14px 12px;
+    padding-bottom: 24px;
 
     // One card across a phone, for those who prefer them big.
     &.large {
@@ -70,15 +216,6 @@
       &.animated-placeholder {
         aspect-ratio: 1.586;
         background-color: var(--mat-sys-surface-container);
-      }
-
-      // The ISO/IEC 7810 ID-1 ratio of a physical loyalty card.
-      &-preview {
-        aspect-ratio: 1.586;
-        height: auto;
-        border-radius: 12px;
-        background-color: var(--mat-sys-surface-container);
-        box-shadow: var(--mat-sys-level1);
       }
 
       &-footer {

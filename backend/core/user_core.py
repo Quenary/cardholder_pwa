@@ -2,7 +2,9 @@ from fastapi import HTTPException
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from backend.core import photo_store
 from backend.db.models.card_model import CardModel
+from backend.db.models.card_photo_model import CardPhotoModel, PhotoKeepModel
 from backend.db.models.password_recovery_code_model import (
     PasswordRecoveryCodeModel,
 )
@@ -34,6 +36,8 @@ async def delete_user(
     orphan_logos = list(result.scalars().all())
 
     await db.execute(delete(CardModel).where(CardModel.user_id == user.id))
+    await photo_store.delete_where(db, CardPhotoModel.user_id == user.id)
+    await db.execute(delete(PhotoKeepModel).where(PhotoKeepModel.user_id == user.id))
     await db.execute(
         delete(RefreshTokenModel).where(RefreshTokenModel.user_id == user.id)
     )

@@ -37,6 +37,19 @@ import {
   IconSearchService,
   logoChipBackground,
 } from '../icon-search.service';
+import {
+  downloadWikimedia,
+  IWikiLogo,
+  searchWikimedia,
+} from 'src/app/household/wikimedia';
+import { HttpClient } from '@angular/common/http';
+import { HouseholdSettingsService } from 'src/app/household/settings.service';
+
+interface IBrandResult {
+  name: string;
+  domain: string;
+  preview: string;
+}
 
 export interface IIconSearchDialogData {
   query: string;
@@ -45,7 +58,8 @@ export interface IIconSearchDialogData {
 }
 
 export interface IIconSearchDialogResult {
-  file: File;
+  file?: File;
+  brandDomain?: string;
 }
 
 @Component({
@@ -106,6 +120,10 @@ export class IconSearchDialogComponent {
   );
   protected readonly error = signal(false);
   protected readonly picking = signal(false);
+  protected readonly wikiLogos = signal<IWikiLogo[]>([]);
+  protected readonly brands = signal<IBrandResult[]>([]);
+  private readonly http = inject(HttpClient);
+  private readonly engine = inject(HouseholdSettingsService).logoEngine;
   private readonly query = toSignal(this.queryControl.valueChanges, {
     initialValue: this.queryControl.value,
   });
@@ -145,6 +163,65 @@ export class IconSearchDialogComponent {
         takeUntilDestroyed(),
       )
       .subscribe((icons) => this.results.set(icons));
+
+    this.queryControl.valueChanges
+      .pipe(
+        debounceTime(400),
+        startWith(this.queryControl.value),
+        map((query) => query.trim()),
+        distinctUntilChanged(),
+        switchMap((query) =>
+          query && this.engine() === 'wikimedia'
+            ? from(searchWikimedia(query)).pipe(
+                catchError(() => of<IWikiLogo[]>([])),
+              )
+            : of<IWikiLogo[]>([]),
+        ),
+        takeUntilDestroyed(),
+      )
+      .subscribe((logos) => this.wikiLogos.set(logos));
+
+    this.queryControl.valueChanges
+      .pipe(
+        debounceTime(400),
+        startWith(this.queryControl.value),
+        map((query) => query.trim()),
+        distinctUntilChanged(),
+        switchMap((query) =>
+          query.length > 1 && this.engine() === 'logodev'
+            ? this.http
+                .get<IBrandResult[]>('/api/brands', { params: { q: query } })
+                .pipe(catchError(() => of<IBrandResult[]>([])))
+            : of<IBrandResult[]>([]),
+        ),
+        takeUntilDestroyed(),
+      )
+      .subscribe((brands) => this.brands.set(brands ?? []));
+  }
+
+  protected readonly linkError = signal(false);
+
+  /** The server fetches the image, then it is uploaded like a chosen file. */
+  protected onLink(url: string): void {
+    if (!url.trim() || this.picking()) return;
+    this.picking.set(true);
+    this.linkError.set(false);
+    this.http
+      .post('/api/logos/from-url', { url }, { responseType: 'blob' })
+      .subscribe({
+        next: (blob) =>
+          this.dialogRef.close({
+            file: new File([blob], 'logo.webp', { type: 'image/webp' }),
+          }),
+        error: () => {
+          this.linkError.set(true);
+          this.picking.set(false);
+        },
+      });
+  }
+
+  protected onPickBrand(brand: IBrandResult): void {
+    this.dialogRef.close({ brandDomain: brand.domain });
   }
 
   protected onPick(icon: IBrandIcon): void {
@@ -160,6 +237,19 @@ export class IconSearchDialogComponent {
         this.data.color,
         this.glyphControl.value,
       )
+      .then((file) => this.dialogRef.close({ file }))
+      .catch(() => {
+        this.error.set(true);
+        this.picking.set(false);
+      });
+  }
+
+  protected onPickWiki(logo: IWikiLogo): void {
+    if (this.picking()) {
+      return;
+    }
+    this.picking.set(true);
+    void downloadWikimedia(logo)
       .then((file) => this.dialogRef.close({ file }))
       .catch(() => {
         this.error.set(true);

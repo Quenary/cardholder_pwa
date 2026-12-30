@@ -6,9 +6,14 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.concurrency import run_in_threadpool
 
+from backend.api.brand_api import auto_brand, forget, rebrand, remember
+from backend.api.holder_api import get_own_holder
 from backend.config import Config
+from backend.core import photo_store
 from backend.core.auth_core import is_user
+from backend.core.brands import dominant_color
 from backend.db.models.card_model import CardModel
+from backend.db.models.card_photo_model import CardPhotoModel
 from backend.db.models.card_share_model import CardShareModel
 from backend.db.models.user_model import UserModel
 from backend.db.session import get_async_session
@@ -51,13 +56,19 @@ async def get_card(
 @router.post("/cards", response_model=CardSchema, status_code=201)
 async def create_card(
     card: CardCreateSchema,
+    engine: str = "logodev",
     session: AsyncSession = Depends(get_async_session),
     user: UserModel = Depends(is_user),
 ):
+    if card.holder_id is not None:
+        await get_own_holder(card.holder_id, session, user)
     new_card = CardModel(**card.model_dump(), user_id=user.id)
     session.add(new_card)
     await session.commit()
     await session.refresh(new_card)
+    # Only logo.dev is reliable enough to choose a logo without asking.
+    if engine == "logodev":
+        await auto_brand(new_card, session)
     return new_card
 
 
@@ -69,11 +80,16 @@ async def update_card(
     user: UserModel = Depends(is_user),
 ):
     card = await _get_own_card(card_id, session, user)
+    if updated.holder_id is not None:
+        await get_own_holder(updated.holder_id, session, user)
+    old_name = card.name
     for key, value in updated.model_dump(exclude_unset=True).items():
         if getattr(card, key) != value:
             setattr(card, key, value)
     await session.commit()
     await session.refresh(card)
+    if card.name != old_name:
+        await rebrand(card, session)
     return card
 
 
@@ -90,6 +106,7 @@ async def delete_card(
     # Drop the image only once the row is gone, to avoid losing a file
     # if the transaction fails.
     delete_logo(orphan_logo)
+    await photo_store.delete_where(session, CardPhotoModel.card_id == card_id)
     return {"detail": "Card deleted"}
 
 
@@ -101,11 +118,16 @@ async def patch_card(
     user: UserModel = Depends(is_user),
 ):
     card = await _get_own_card(card_id, session, user)
+    if body.holder_id is not None:
+        await get_own_holder(body.holder_id, session, user)
+    old_name = card.name
     for key, value in body.model_dump(exclude_unset=True).items():
         if getattr(card, key) != value:
             setattr(card, key, value)
     await session.commit()
     await session.refresh(card)
+    if card.name != old_name:
+        await rebrand(card, session)
     return card
 
 
@@ -197,10 +219,16 @@ async def upload_card_logo(
 
     previous = card.logo_file
     card.logo_file = file_name
+    # A logo chosen by hand is never replaced by the brand queue or a reload.
+    card.brand_domain = None
+    card.logo_pending = False
+    if not card.color:
+        card.color = dominant_color(raw)
     await session.commit()
     await session.refresh(card)
     # Only drop the old file once the new reference is safely committed.
     delete_logo(previous)
+    await remember(card, session)
     return card
 
 
@@ -239,7 +267,10 @@ async def delete_card_logo(
     card = await _get_own_card(card_id, session, user)
     previous = card.logo_file
     card.logo_file = None
+    card.brand_domain = None
+    card.logo_pending = False
     await session.commit()
     await session.refresh(card)
     delete_logo(previous)
+    await forget(card, session)
     return card

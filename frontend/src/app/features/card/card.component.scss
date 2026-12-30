@@ -99,3 +99,16 @@
     @include mx.flex-container-buttons;
   }
 }
+
+.card-form-people {
+  align-self: flex-start;
+  margin-top: -12px;
+  margin-bottom: 12px;
+}
+
+.card-form-photos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}

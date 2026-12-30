@@ -5,6 +5,7 @@ from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.config import Config
+from backend.core import photo_store
 from backend.helpers.now import now
 
 from .models.password_recovery_code_model import PasswordRecoveryCodeModel
@@ -22,6 +23,7 @@ async def cleanup():
             async with _async_session_maker() as session:
                 logging.info("Cardholder-pwa cleanup db")
                 await _cleanup(session)
+                await photo_store.purge(session)
         except asyncio.CancelledError:
             raise
         except Exception:

@@ -1,9 +1,9 @@
 {
-  "name": "Cardholder PWA",
-  "short_name": "Cardholder",
+  "name": "Le nostre carte",
+  "short_name": "Carte",
   "description": "App for storing your discount cards in one place",
-  "background_color": "#121316",
-  "theme_color": "#121316",
+  "background_color": "#ffffff",
+  "theme_color": "#000000",
   "display": "standalone",
   "scope": "./",
   "start_url": "./",

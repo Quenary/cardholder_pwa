@@ -25,29 +25,90 @@
       )
     );
   }
+}
 
-  @media (prefers-color-scheme: dark) {
+// Dark when the phone asks for it, or when chosen in the settings. :where keeps
+// the specificity low, so the black and white overrides below still win.
+@mixin dark-material {
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        theme-type: dark,
+      ),
+    )
+  );
+  .accent-color {
     @include mat.theme(
       (
-        color: (
-          primary: mat.$azure-palette,
-          theme-type: dark,
-        ),
+        color: mat.$violet-palette,
       )
     );
-    .accent-color {
-      @include mat.theme(
-        (
-          color: mat.$violet-palette,
-        )
-      );
-    }
-    .warn-color {
-      @include mat.theme(
-        (
-          color: mat.$red-palette,
-        )
-      );
-    }
   }
+  .warn-color {
+    @include mat.theme(
+      (
+        color: mat.$red-palette,
+      )
+    );
+  }
+}
+
+@mixin dark-colors {
+  color-scheme: dark;
+  --bw-fg: #fff;
+  --bw-bg: #000;
+  --bw-soft: #1a1a1a;
+  --bw-line: #333;
+  --bw-muted: #a8a8a8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme='light'])) {
+    @include dark-material;
+  }
+}
+:root:where([data-theme='dark']) {
+  @include dark-material;
+}
+
+// Black and white: brand colors come from the cards themselves.
+:root {
+  color-scheme: light;
+  --bw-fg: #000;
+  --bw-bg: #fff;
+  --bw-soft: #f2f2f2;
+  --bw-line: #e0e0e0;
+  --bw-muted: #5f5f5f;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme='light'])) {
+    @include dark-colors;
+  }
+}
+:root:where([data-theme='dark']) {
+  @include dark-colors;
+}
+:root,
+:root .accent-color {
+  --mat-sys-primary: var(--bw-fg);
+  --mat-sys-on-primary: var(--bw-bg);
+  --mat-sys-primary-container: var(--bw-fg);
+  --mat-sys-on-primary-container: var(--bw-bg);
+  --mat-sys-secondary: var(--bw-fg);
+  --mat-sys-secondary-container: var(--bw-soft);
+  --mat-sys-on-secondary-container: var(--bw-fg);
+  --mat-sys-background: var(--bw-bg);
+  --mat-sys-surface: var(--bw-bg);
+  --mat-sys-on-surface: var(--bw-fg);
+  --mat-sys-on-background: var(--bw-fg);
+  --mat-sys-surface-variant: var(--bw-soft);
+  --mat-sys-on-surface-variant: var(--bw-muted);
+  --mat-sys-surface-container-lowest: var(--bw-bg);
+  --mat-sys-surface-container-low: var(--bw-bg);
+  --mat-sys-surface-container: var(--bw-soft);
+  --mat-sys-surface-container-high: var(--bw-soft);
+  --mat-sys-surface-container-highest: var(--bw-soft);
+  --mat-sys-outline: var(--bw-muted);
+  --mat-sys-outline-variant: var(--bw-line);
 }

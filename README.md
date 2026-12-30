@@ -7,6 +7,12 @@
 - 🇮🇹 [Italiano](/docs/it/README.md)
 - 🇷🇺 [Русский](/docs/ru/README.md)
 
+> **Household features** by **Ludovico Papalia**: card holders, nearby shops, brand logos, bulk import, cards from
+> photos, optional Cloudflare Access sign in. See [Household features](/famiglia/README.md) and
+> [what changed](/famiglia/CHANGES.md).
+>
+> **Provided "as is"**, without warranty of any kind, express or implied. Use it at your own risk: see [LICENSE](/LICENSE).
+
 <p align="center">
   <img src="resources/screenshots/hero.webp" alt="Cardholder PWA: card list, QR code, sharing and dark theme" width="100%" />
 </p>

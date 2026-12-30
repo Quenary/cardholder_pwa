@@ -11,6 +11,7 @@ CODE_MAX_LENGTH = 4096
 CODE_TYPE_MAX_LENGTH = 50
 NAME_MAX_LENGTH = 200
 DESCRIPTION_MAX_LENGTH = 2000
+NOTES_MAX_LENGTH = 4000
 
 
 class CardBaseSchema(BaseModel):
@@ -20,6 +21,8 @@ class CardBaseSchema(BaseModel):
     description: str | None = Field(default=None, max_length=DESCRIPTION_MAX_LENGTH)
     color: str | None = None
     is_favorite: bool | None = None
+    holder_id: int | None = None
+    notes: str | None = Field(default=None, max_length=NOTES_MAX_LENGTH)
 
     @field_validator("color")
     @classmethod
@@ -58,6 +61,8 @@ class CardPatchSchema(BaseModel):
     description: str | None = Field(default=None, max_length=DESCRIPTION_MAX_LENGTH)
     color: str | None = None
     is_favorite: bool | None = None
+    holder_id: int | None = None
+    notes: str | None = Field(default=None, max_length=NOTES_MAX_LENGTH)
     used_at: datetime | None = None
 
     _not_null = field_validator("code", "code_type", "name", "is_favorite")(
@@ -92,6 +97,8 @@ class CardSchema(CardBaseSchema):
     # internal detail, the client only needs to know whether a logo exists
     # and can then fetch /cards/{id}/logo.
     logo_file: str | None = Field(default=None, exclude=True)
+    # True while the logo waits for the brand service quota to come back.
+    logo_pending: bool | None = False
     model_config = ConfigDict(from_attributes=True)
 
     # mypy does not support decorators stacked on @property; this is the

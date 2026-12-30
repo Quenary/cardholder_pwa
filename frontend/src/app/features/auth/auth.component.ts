@@ -17,6 +17,8 @@ import {
   Validators,
 } from '@angular/forms';
 import { Store } from '@ngrx/store';
+import { Router } from '@angular/router';
+import { HouseholdSessionService } from 'src/app/household/session.service';
 import { AuthActions } from '../../entities/auth/state/auth.actions';
 import { TranslatePipe } from '@ngx-translate/core';
 import { MatIcon } from '@angular/material/icon';
@@ -82,6 +84,11 @@ export class AuthComponent {
     viewChild<ElementRef<HTMLInputElement>>('codeInput');
 
   constructor() {
+    const router = inject(Router);
+    inject(HouseholdSessionService)
+      .signIn()
+      .subscribe((ok) => ok && router.navigate(['/cards']));
+
     effect((onCleanup) => {
       const challenge = this.challenge();
       const input = this.codeInput();

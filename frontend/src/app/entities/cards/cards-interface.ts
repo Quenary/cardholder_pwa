@@ -8,6 +8,8 @@ export interface ICardBase {
   color: string;
   is_favorite?: boolean;
   used_at?: string;
+  holder_id?: number | null;
+  notes?: string | null;
 }
 export interface ICard extends ICardBase {
   id: number;
@@ -28,4 +30,6 @@ export const ECardFieldType: { [K in keyof ICard]: TypeToString<ICard[K]> } = {
   created_at: 'date',
   updated_at: 'date',
   has_logo: 'boolean',
+  holder_id: 'number',
+  notes: 'string',
 };

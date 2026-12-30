@@ -1,0 +1,27 @@
+name: carte
+x-log: &log
+  driver: json-file
+  options: { max-size: "1m", max-file: "1" }
+services:
+  app:
+    build:
+      context: ..
+      args: { VERSION: "1.20.0" }
+    image: carte-famiglia:latest
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./data:/cardholder_pwa
+    ports:
+      - "127.0.0.1:8080:80"
+    logging: *log
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate --config /home/nonroot/.cloudflared/config.yml run
+    volumes:
+      # config.yml and tunnel credentials: only on the server, never in git.
+      - ../cloudflared:/home/nonroot/.cloudflared:ro
+    profiles: [tunnel]
+    depends_on: [app]
+    logging: *log

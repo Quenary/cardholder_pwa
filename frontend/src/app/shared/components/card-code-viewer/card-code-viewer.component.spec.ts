@@ -139,7 +139,7 @@ describe('CardCodeViewerDialogComponent', () => {
 
       expect(lsSetSpy).toHaveBeenCalledTimes(1);
       expect(lsSetSpy).toHaveBeenCalledWith(
-        ELocalStorageKey.CODE_COLOR_INVERSION,
+        `${ELocalStorageKey.CODE_COLOR_INVERSION}-0123456789012`,
         false,
       );
       expect(component['invert']()).toBe(false);

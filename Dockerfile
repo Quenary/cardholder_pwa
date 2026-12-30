@@ -24,7 +24,7 @@ ARG VERSION
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     nginx supervisor curl \
-    libcairo2 \
+    libcairo2 tesseract-ocr tesseract-ocr-eng tesseract-ocr-ita \
     && rm -rf /var/lib/apt/lists/* \
     && apt-get clean
 
